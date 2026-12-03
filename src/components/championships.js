@@ -7,21 +7,18 @@ import { whileNear } from '../lib/lazy.js';
 import { drawLaurelSvg } from '../lib/laurel.js';
 import { sound } from '../lib/audio.js';
 
-const isPlaceholder = (s) => /^\[.*\]$/.test(s.trim());
 let globe = null;
 let active = null;
 
 export function renderEvents() {
   document.getElementById('event-cards').innerHTML = CARDS.map((id) => EVENTS.find((e) => e.id === id)).map((e) => {
     const k = `champs.events.${e.id}`;
-    const titles = t(`${k}.titles`)
-      .map((ti) => `<li class="event__title${e.featured && !isPlaceholder(ti) ? ' is-win' : ''}">${esc(ti)}</li>`)
-      .join('');
+    const titles = t(`${k}.titles`).map((ti) => `<li class="event__title">${esc(ti)}</li>`).join('');
     const go = e.lngLat
       ? `<button type="button" class="event__go" data-event="${e.id}">${icon('globe')}<span>${esc(t('champs.viewOnGlobe'))}</span></button>`
       : `<button type="button" class="event__go" disabled>${icon('pin')}<span>${esc(t('champs.noLocation'))}</span></button>`;
     return `
-      <li class="event glass${e.featured ? ' is-featured' : ''}${active === e.id ? ' is-active' : ''}" data-reveal>
+      <li class="event glass${active === e.id ? ' is-active' : ''}" data-reveal>
         <p class="event__meta"><span>${icon('clock')}<span>${esc(t(`${k}.date`))}</span></span><span>${icon('pin')}<span>${esc(t(`${k}.place`))}</span></span></p>
         <h3 class="event__name">${esc(t(`${k}.name`))}</h3>
         <ul class="event__titles">${titles}</ul>

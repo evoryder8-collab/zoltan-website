@@ -35,13 +35,12 @@ export const HOME = { lngLat: [19.0402, 47.4979] };
 // Every championship Zoltan has entered or is entered for, in date order,
 // all pinned on the globe: wording in i18n under champs.events.<id>. `end` is
 // its last day; until then the globe shows it as upcoming. Events in the same
-// city share one pin; `featured` marks an overall title. The Slovakia
-// championship's city isn't published, so its pin marks the country.
+// city share one pin; `featured` marks an overall title.
 const COPENHAGEN = [12.5683, 55.6761];
 export const EVENTS = [
   { id: 'emc26', end: '2026-05-24', lngLat: [2.3522, 48.8566] },
   { id: 'wcm26', end: '2026-07-05', lngLat: COPENHAGEN }, // early July; the exact days aren't published
-  { id: 'slovakia', end: '2026-09-12', lngLat: [19.699, 48.669], featured: true },
+  { id: 'slovakia', end: '2026-09-12', lngLat: [18.8625, 48.8622], featured: true },
   { id: 'ausmc26', end: '2026-10-11', lngLat: [151.1717, -33.8477], featured: true },
   { id: 'wmsc26', end: '2026-11-01', lngLat: [24.1256, 45.7983] },
   { id: 'twu26', end: '2026-11-29', lngLat: [12.4964, 41.9028] },
@@ -54,4 +53,4 @@ export const EVENTS = [
 ];
 
 // The championships with a card under the medal, overall titles first
-export const CARDS = ['ausmc26', 'slovakia', 'wmsc26'];
+export const CARDS = ['ausmc26', 'slovakia', 'wmsc26', 'twu26'];

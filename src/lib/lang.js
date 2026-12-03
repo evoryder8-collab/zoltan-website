@@ -1,7 +1,7 @@
 // Which language a visitor sees first: an explicit ?lang= link, then the
-// choice they made last time, then the device's primary language (as the
-// intro's auto-pick suggests). Hungarian devices get Hungarian; everyone
-// else gets English.
+// choice they made last time, then the device's primary language when the
+// caller passes it (the link page does; the homepage opens in English).
+// Hungarian devices get Hungarian; everyone else gets English.
 export const LANGS = ['hu', 'en'];
 
 const valid = (v) => (LANGS.includes(v) ? v : null);

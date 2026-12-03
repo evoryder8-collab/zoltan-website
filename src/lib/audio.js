@@ -8,7 +8,6 @@ import trackUrl from '../media/soundtrack.m4a?url';
 import tapUrl from '../media/sfx/tap.mp3?url';
 import tickUrl from '../media/sfx/tick.mp3?url';
 import bellUrl from '../media/sfx/bell.mp3?url';
-import clinkUrl from '../media/sfx/clink.mp3?url';
 import swooshUrl from '../media/sfx/swoosh.mp3?url';
 import whooshUrl from '../media/sfx/whoosh.mp3?url';
 import silkUrl from '../media/sfx/silk.mp3?url';
@@ -20,7 +19,7 @@ const STORE = 'zoltan.sound';
 const AT = 'zoltan.track';
 const LEVEL = 0.36; // the soundtrack under everything
 const DUCKED = 0.022; // while a film speaks
-const SFX = { tap: tapUrl, tick: tickUrl, bell: bellUrl, clink: clinkUrl, swoosh: swooshUrl, whoosh: whooshUrl, silk: silkUrl, swell: swellUrl, pop: popUrl, sparkle: sparkleUrl };
+const SFX = { tap: tapUrl, tick: tickUrl, bell: bellUrl, swoosh: swooshUrl, whoosh: whooshUrl, silk: silkUrl, swell: swellUrl, pop: popUrl, sparkle: sparkleUrl };
 // the glockenspiel bar in bell.mp3 rings at C7 (a touch sharp); the bell is
 // pitched from it to D, the soundtrack's key
 const BELL = 96.16;
@@ -182,13 +181,6 @@ class Sound {
   chime() {
     if (!this.ready()) return;
     this.play('bell', { gain: 0.17, rate: pitch(86), wet: 0.35 });
-  }
-
-  /** Medal clink, louder for harder spins. */
-  clink(strength = 0.6) {
-    if (!this.ready()) return;
-    const s = clamp(strength, 0.2, 1);
-    this.play('clink', { gain: 0.32 * s, rate: vary(0.12), pan: (Math.random() - 0.5) * 0.3, wet: 0.1 });
   }
 
   /** Air moving: a short swoosh for the menu and sheet, a deep whoosh for

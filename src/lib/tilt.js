@@ -1,5 +1,5 @@
 // On phones the phone itself becomes the pointer: tilting it leans the laurel,
-// moves the light across the glass and the silk, and sways the medal.
+// moves the light across the glass and the silk.
 // iOS asks permission, so requestTilt() must run inside a tap.
 const clamp = (v) => Math.max(-1, Math.min(1, v));
 export const tilt = { x: 0, y: 0, active: false };

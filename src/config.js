@@ -52,5 +52,5 @@ export const EVENTS = [
   { id: 'wcm27', end: '2027-07-04', lngLat: COPENHAGEN },
 ];
 
-// The championships with a card under the medal, overall titles first
+// The championships with a result card under the globe, overall titles first
 export const CARDS = ['ausmc26', 'slovakia', 'wmsc26', 'twu26'];

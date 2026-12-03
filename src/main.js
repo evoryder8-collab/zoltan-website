@@ -27,23 +27,20 @@ import { markPlaceholders, initReveals } from './lib/dom.js';
 import { initGlass } from './lib/glass.js';
 import { initSilk } from './lib/silk.js';
 import { sound } from './lib/audio.js';
-import { whileNear } from './lib/lazy.js';
 import { tilt, initTilt, buzz } from './lib/tilt.js';
 import { mountRibbon } from './lib/ribbon.js';
 import { mountAura } from './lib/aura.js';
-import { LOCATIONS } from './config.js';
 
 import { runIntro } from './components/intro.js';
 import { playOpening } from './components/opening.js';
 import { initNav } from './components/nav.js';
 import { renderTicker, renderName, prepareHero, enterHero } from './components/hero.js';
-import { renderSections, initTopics, initStudioSwitch } from './components/sections.js';
+import { renderSections, initTopics } from './components/sections.js';
 import { renderEvents, initChampionships } from './components/championships.js';
 import { initGallery } from './components/gallery.js';
 import { initFilm } from './components/film.js';
 import { initHonours } from './components/honours.js';
 import { initTerms } from './components/terms.js';
-import { initDirections } from './components/directions.js';
 import { initOrbs } from './components/orbs.js';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -52,7 +49,8 @@ const root = document.documentElement;
 
 // ── language first, so nothing renders in the wrong one ──
 registerDictionaries({ hu, en });
-setLang(detectLang({ search: location.search, stored: storedLang(), languages: navigator.languages }), { persist: false });
+// English unless the visitor picked Hungarian (in the nav) or the link says so
+setLang(detectLang({ search: location.search, stored: storedLang() }), { persist: false });
 
 // ── static markup ──
 document.querySelectorAll('svg.laurel-svg').forEach((svg) => drawLaurelSvg(svg));
@@ -82,7 +80,6 @@ if (!reduced) {
 const nav = initNav({ lenis });
 initOrbs();
 initTopics({ sound });
-initStudioSwitch();
 initGallery({ reduced });
 initFilm({ reduced, lenis });
 initHonours({ reduced });
@@ -91,29 +88,6 @@ initChampionships({
   reduced,
   lenis,
   onFail: (frame) => frame.classList.add('is-fallback'),
-});
-initDirections(LOCATIONS);
-// early, so its tiles are warm before anyone reaches it; on phones it goes
-// again when it is far away, so the globe (and everything else) has the memory
-let studioMap = null;
-whileNear(document.getElementById('studio-map'), {
-  near: '2200px',
-  far: matchMedia('(pointer: coarse)').matches ? '3800px' : null,
-  mount: () => {
-    studioMap = import('./components/studio-map.js')
-      .then((m) => m.mountStudioMap(document.getElementById('studio-map'), { locations: LOCATIONS, reduced }))
-      .catch((err) => {
-        console.warn('[studio map] unavailable', err);
-        const frame = document.querySelector('.studio');
-        frame.classList.add('is-fallback');
-        frame.querySelector('.studio__note span:last-child').textContent = document.documentElement.lang === 'hu' ? 'A térkép nem töltődött be.' : 'The map couldn’t load.';
-        return null;
-      });
-  },
-  unmount: () => {
-    studioMap?.then((m) => m?.destroy());
-    studioMap = null;
-  },
 });
 
 // ── the language can change at any time ──
@@ -133,7 +107,7 @@ reveals.observe(document.querySelectorAll(RENDERED));
 glass.track();
 
 // ── touch the silk; sounds for taps and hovers ──
-const INTERACTIVE = 'a, button, input, label, [role="radio"], .medal, .gallery__viewport, .globe, .studio';
+const INTERACTIVE = 'a, button, input, label, [role="radio"], .gallery__viewport, .globe';
 addEventListener('pointerdown', (e) => {
   silk.ripple(e.clientX, e.clientY);
   if (!e.target.closest(INTERACTIVE)) sound.ripple(e.clientX / innerWidth - 0.5);
@@ -143,7 +117,7 @@ document.addEventListener('click', (e) => {
   if (e.target.closest('a, button')) buzz(6);
 });
 
-// ── phones: tilt is the pointer (laurel, medal and silk read it directly) ──
+// ── phones: tilt is the pointer (laurel and silk read it directly) ──
 initTilt();
 if (!reduced) {
   const follow = () => {

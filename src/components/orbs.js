@@ -1,16 +1,14 @@
-// Social icons: Instagram, Facebook, WhatsApp, YouTube and TikTok, small and
+// Social icons: Instagram, Facebook, YouTube and TikTok, small and
 // quiet in the nav pill (in the menu below 1200px), each lighting up in its
 // platform's colour when pointed at (styles/orbs.css). A tap first asks
 // "You're about to visit me on…", so a stray tap never opens an app.
 import { CONTACT } from '../config.js';
 import { t } from '../i18n/index.js';
 import { icon } from '../lib/icons.js';
-import { waLink } from '../lib/links.js';
 
 const HREFS = {
   instagram: () => CONTACT.socials.instagram,
   facebook: () => CONTACT.socials.facebook,
-  whatsapp: () => waLink(CONTACT.whatsapp, t('contact.topics.booking.wa')),
   youtube: () => CONTACT.socials.youtube,
   tiktok: () => CONTACT.socials.tiktok,
 };

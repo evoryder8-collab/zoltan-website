@@ -1,10 +1,9 @@
-// Championship cards, the medal toy and the globe. The cards drive the globe.
+// The championship globe and the result cards under it. The cards drive the globe.
 import { EVENTS, CARDS, HOME } from '../config.js';
 import { t } from '../i18n/index.js';
 import { icon } from '../lib/icons.js';
 import { esc } from '../lib/dom.js';
 import { whileNear } from '../lib/lazy.js';
-import { drawLaurelSvg } from '../lib/laurel.js';
 import { sound } from '../lib/audio.js';
 
 let globe = null;
@@ -48,35 +47,8 @@ export function initChampionships({ reduced, lenis, onFail }) {
     (await globe)?.flyTo(active);
   });
 
-  // medal
-  const medal = document.querySelector('.medal__canvas');
-  const medalFallback = () => {
-    medal.innerHTML = '<svg class="laurel-svg is-static" viewBox="-120 -120 240 240" aria-hidden="true" style="color:#e0b56d;width:70%;margin:15% auto 0;display:block"></svg>';
-    drawLaurelSvg(medal.querySelector('svg'));
-    document.querySelector('.medal__hint').hidden = true;
-  };
-  // on phones it goes with the globe when it's far away, and comes back
-  let toy = null;
-  whileNear(medal, {
-    far: matchMedia('(pointer: coarse)').matches ? '3200px' : null,
-    mount: () => {
-      if (document.documentElement.classList.contains('no-webgl')) return medalFallback();
-      toy = import('./medal3d.js')
-        .then((m) => m.mountMedal(medal, { reduced }))
-        .catch((err) => {
-          console.warn('[medal] fallback', err);
-          medalFallback();
-          return null;
-        });
-    },
-    unmount: () => {
-      toy?.then((m) => m?.destroy());
-      toy = null;
-    },
-  });
-
-  // globe: on phones it goes when it is far away, so the studio map (and
-  // everything else) has the memory, and comes back on the way up
+  // globe: on phones it goes when it is far away, so everything else has the
+  // memory, and comes back on the way up
   const map = document.getElementById('globe');
   whileNear(map, {
     near: '1600px',

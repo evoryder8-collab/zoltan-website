@@ -3,7 +3,7 @@
 // when the language changes.
 import { CONTACT, TREATMENT, LOCATIONS } from '../config.js';
 import { t } from '../i18n/index.js';
-import { waLink, telLink, mailLink } from '../lib/links.js';
+import { waLink, mailLink } from '../lib/links.js';
 import { icon } from '../lib/icons.js';
 import { esc } from '../lib/dom.js';
 import { eur, huf } from '../lib/price.js';
@@ -61,13 +61,8 @@ export function renderSections() {
   list.querySelectorAll('.loc-row').forEach((r) => r.remove());
   list.insertAdjacentHTML(
     'beforeend',
-    LOCATIONS.map((loc) => `<div class="loc-row"><dt>${esc(t(`locations.${loc.id}.name`))}</dt><dd>${esc(t(`locations.${loc.id}.address`))}</dd></div>`).join(''),
+    LOCATIONS.map((loc) => `<div class="loc-row"><dt>${esc(t('contact.location'))}</dt><dd>${esc(t(`locations.${loc.id}.address`))}</dd></div>`).join(''),
   );
-
-  // studio map switch
-  document.getElementById('studio-switch').innerHTML = LOCATIONS.map(
-    (loc) => `<button type="button" role="tab" data-studio="${loc.id}" aria-selected="${loc.id === studio}">${esc(t(`locations.${loc.id}.name`))}</button>`,
-  ).join('');
 
   // socials
   document.getElementById('socials').innerHTML = Object.entries(CONTACT.socials)
@@ -90,8 +85,6 @@ export function wireLinks() {
   const wa = waLink(CONTACT.whatsapp, t('contact.topics.booking.wa'));
   document.querySelectorAll('[data-wa]').forEach((a) => (a.href = wa));
   document.querySelectorAll('[data-wa-text]').forEach((a) => (a.textContent = CONTACT.whatsapp));
-  document.querySelectorAll('[data-tel]').forEach((a) => (a.href = telLink(CONTACT.phone)));
-  document.querySelectorAll('[data-tel-text]').forEach((a) => (a.textContent = CONTACT.phone));
   document.querySelectorAll('[data-mail]').forEach((a) => (a.href = mailLink(CONTACT.email, t('contact.topics.booking.subject'))));
   document.querySelectorAll('[data-mail-text]').forEach((a) => (a.textContent = CONTACT.email));
 }

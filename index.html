@@ -68,7 +68,7 @@
     <canvas id="silk" class="silk" aria-hidden="true"></canvas>
     <div class="grain" aria-hidden="true"></div>
 
-    <!-- Intro: 1 · sound on?  2 · language (auto-picks the device language) -->
+    <!-- Intro: sound on? Then the opening (opening.js) -->
     <div id="intro" class="intro" role="dialog" aria-modal="true" aria-labelledby="intro-title">
       <svg class="intro__laurel laurel-svg" viewBox="-120 -120 240 240" aria-hidden="true"></svg>
       <div class="intro__card glass" data-lens>
@@ -88,18 +88,6 @@
           <button type="button" class="btn-no" data-sound="off" data-i18n="intro.no"></button>
         </div>
 
-        <div class="intro__step" data-step="lang" hidden>
-          <p class="intro__ask" data-i18n="intro.choose"></p>
-          <div class="intro__langs">
-            <button type="button" class="lang-btn" data-lang="hu" lang="hu"><span class="lang-btn__fill" aria-hidden="true"></span><span class="lang-btn__name">Magyar</span></button>
-            <button type="button" class="lang-btn" data-lang="en" lang="en"><span class="lang-btn__fill" aria-hidden="true"></span><span class="lang-btn__name">English</span></button>
-          </div>
-          <div class="countdown" hidden>
-            <span class="countdown__clock" aria-hidden="true"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" /><circle cx="18" cy="18" r="16" pathLength="1" /></svg><span class="countdown__n">5</span></span>
-            <span class="countdown__label" role="status"></span>
-            <button type="button" class="countdown__toggle" aria-pressed="false"></button>
-          </div>
-        </div>
       </div>
     </div>
 
@@ -145,7 +133,6 @@
       <p class="menu__brand" data-i18n="brand"></p>
       <div class="menu__foot">
         <a class="btn btn--crimson" data-wa target="_blank" rel="noopener"><span data-icon="whatsapp"></span><span data-i18n="hero.whatsapp"></span></a>
-        <a class="btn btn--glass glass" data-tel><span data-icon="phone"></span><span data-i18n="hero.call"></span></a>
       </div>
       <div class="follow follow--menu" role="group" data-i18n-attr="aria-label:orbs.label"></div>
     </div>
@@ -158,14 +145,6 @@
           <h2 class="hero__name" id="hero-name"><span class="hero__name-inner">Zolt<em>a</em>n</span><span class="hero__surname" data-i18n="name.last">Kodor</span></h2>
           <p class="hero__brand" data-i18n="brand"></p>
           <p class="hero__lead" data-i18n="hero.lead"></p>
-          <div class="hero__ctas">
-            <a class="btn btn--crimson" data-wa target="_blank" rel="noopener"><span data-icon="whatsapp"></span><span data-i18n="hero.whatsapp"></span></a>
-            <a class="btn btn--glass glass" data-tel><span data-icon="phone"></span><span data-i18n="hero.call"></span></a>
-          </div>
-          <ul class="hero__chips">
-            <li class="glass-chip"><span class="dot" aria-hidden="true"></span><span data-i18n="hero.chipOverall"></span></li>
-            <li class="glass-chip"><span class="dot" aria-hidden="true"></span><span data-i18n="hero.chipSlovakia"></span></li>
-          </ul>
         </div>
         <div class="hero__stage">
           <div class="hero__halo" aria-hidden="true"></div>
@@ -197,14 +176,6 @@
             <h2 class="section-title" id="champs-title" data-i18n="champs.title" data-reveal></h2>
             <p class="section-intro" data-i18n="champs.intro" data-reveal></p>
           </header>
-          <div class="champs__stage">
-            <div class="medal" role="img" data-i18n-attr="aria-label:a11y.medal">
-              <div class="medal__glow" aria-hidden="true"></div>
-              <div class="medal__canvas"></div>
-              <p class="medal__hint"><span data-icon="drag"></span><span data-i18n="champs.medalHint"></span></p>
-            </div>
-            <ol class="champs__cards" id="event-cards"></ol>
-          </div>
           <div class="globe glass" data-reveal>
             <canvas class="globe__space" aria-hidden="true"></canvas>
             <div class="globe__map" id="globe" role="region" data-i18n-attr="aria-label:globe.label"></div>
@@ -219,6 +190,7 @@
             </div>
             <p class="globe__hint"><span data-icon="drag"></span><span data-i18n="globe.hint"></span></p>
           </div>
+          <ol class="champs__cards" id="event-cards"></ol>
         </div>
       </section>
 
@@ -402,7 +374,6 @@
           <div class="contact__grid">
             <div class="contact__panel glass" data-reveal>
               <dl class="contact__list" id="contact-list">
-                <div><dt data-i18n="contact.phone"></dt><dd><a data-tel data-tel-text></a></dd></div>
                 <div><dt data-i18n="contact.whatsapp"></dt><dd><a data-wa data-wa-text target="_blank" rel="noopener"></a></dd></div>
                 <div><dt data-i18n="contact.email"></dt><dd><a data-mail data-mail-text></a></dd></div>
                 <div><dt data-i18n="contact.hours"></dt><dd data-i18n="contact.hoursValue"></dd></div>
@@ -415,15 +386,6 @@
               </div>
               <ul class="socials" id="socials"></ul>
             </div>
-            <div class="studio glass" data-reveal>
-              <div class="studio__map" id="studio-map" role="region" data-i18n-attr="aria-label:contact.map.label"></div>
-              <div class="studio__switch glass" role="tablist" id="studio-switch" data-i18n-attr="aria-label:contact.map.switch"></div>
-              <div class="studio__loading" aria-hidden="true"><span></span></div>
-              <div class="studio__bar">
-                <p class="studio__note"><span data-icon="pin"></span><span></span></p>
-                <a class="btn btn--crimson btn--sm studio__go" id="studio-go" target="_blank" rel="noopener"><span data-icon="nav"></span><span data-i18n="contact.map.bring"></span></a>
-              </div>
-            </div>
           </div>
         </div>
       </section>
@@ -432,7 +394,6 @@
     <footer class="footer">
       <div class="footer__mark" aria-hidden="true" data-i18n="name.full">Zoltan Kodor</div>
       <p class="footer__brand" data-i18n="brand"></p>
-      <p class="footer__tagline" data-i18n="footer.tagline"></p>
       <p class="footer__small" data-i18n="footer.rights"></p>
       <p class="footer__legal" data-i18n="footer.disclaimer"></p>
       <p class="footer__terms"><button type="button" data-terms data-i18n="terms.title"></button></p>

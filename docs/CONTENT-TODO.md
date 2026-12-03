@@ -8,7 +8,6 @@ Wording lives in `src/i18n/hu.js` and `src/i18n/en.js` (change both). Facts live
 
 - [ ] Opening hours: the site says "By appointment". Replace `contact.hoursValue` if Zoltan has fixed hours.
 - [ ] Training: the copy describes his approach (Clinical Precision • Aesthetic Flow). Add formats, dates or prices to `training` if he offers specific courses.
-- [ ] Confirm WhatsApp is on the same number as the phone (+36 30 416 2043).
 - [ ] Budapest: is "XVI. kerület – Sashalom" all that should be public, or is there a street address?
 
 ## Confirmed and on the site
@@ -16,6 +15,8 @@ Wording lives in `src/i18n/hu.js` and `src/i18n/en.js` (change both). Facts live
 - Name: Zoltan Kodor (English) / Kódor Zoltán (Hungarian); business: Z-Wellness, Kódor Zoltán e.v.
 - Brand line: "Clinical Precision • Aesthetic Flow" (English in both languages)
 - Contact from zwellness.hu: +36 30 416 2043, zwellness18@gmail.com, Facebook / Instagram / YouTube / TikTok `zwellness18`
+- WhatsApp is on the same number, and it's Zoltan's preferred contact: the homepage shows no separate phone row, no Call buttons and no WhatsApp social icon (Zoltan, 4 Dec 2026)
+- Homepage layout at Zoltan's request (4 Dec 2026): the intro asks only about sound and opens in English, with no language step and no list of titles in the opening; the hero says "Massage Therapist · Hungary" with no buttons or title badges; the globe sits right under the championship headline with the result cards below it, and there is no medal; no studio map at the bottom; the footer name is solid white
 - Studio: Budapest XVI. kerület – Sashalom (Mezőkeresztes removed at Zoltan's request, 22 Nov 2026)
 - One personalised treatment, about 60 minutes, fixed price, never extra if it runs longer: €60 / 22,000 HUF in Budapest (Zoltan, 24 Nov 2026: €60 is about 22,000 HUF at the current rate; prices in euros, the forint price shows beneath only in Hungarian)
 - Methods: therapeutic and Swedish massage, FDM, trigger point techniques, cupping, IASTM, kinesiology taping, scar tissue treatment, vagus therapy, mobilization techniques

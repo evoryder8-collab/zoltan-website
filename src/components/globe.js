@@ -66,7 +66,6 @@ export async function mountGlobe(container, { events, home, reduced = false }) {
   // the whole globe at rest, tipped to show both Hungary and Sydney; a fly-in
   // or a zoom leaves it, and the globe comes back to it afterwards
   const REST_LAT = 12;
-  const resting = () => ({ zoom: fit(), lat: REST_LAT });
   const away = () => map.getZoom() - fit() > 0.05 || Math.abs(map.getCenter().lat - REST_LAT) > 0.5;
   // Phones: one finger never moves the map, so a vertical swipe always scrolls
   // the page; a sideways swipe turns the globe (swipeToTurn below), and two
@@ -180,7 +179,8 @@ export async function mountGlobe(container, { events, home, reduced = false }) {
     el.innerHTML = '<span class="gmark__pulse"></span><span class="gmark__core"></span><span class="gmark__label glass"></span>';
     // a marker on the far side is hidden, not ghosted over whatever faces the camera
     new Marker({ element: el, anchor: 'center', opacityWhenCovered: '0' }).setLngLat(lngLat).addTo(map);
-    const pin = { el, label: el.lastChild, lngLat, prefer, side: null, size: null, xy: null };
+    el.dataset.side = prefer;
+    const pin = { el, label: el.lastChild, lngLat, prefer, side: prefer, on: false, wait: null, size: null, xy: null };
     pins.push(pin);
     return pin;
   };
@@ -202,14 +202,20 @@ export async function mountGlobe(container, { events, home, reduced = false }) {
     map.triggerRepaint();
   };
 
-  // Labels never overlap. Each frame the pins are laid out in turn (the one
-  // tapped, then by rank): a label takes the first side of its pin, from the
-  // one it prefers, that stays inside the frame and clear of the other pins,
-  // the labels already placed and the frame's own buttons and card. With no
-  // side free it waits for a zoom; its pin still shows.
+  // Labels never overlap, and a label that shows holds still. Each frame the
+  // pins are laid out in turn, the one tapped first, then by rank. A showing
+  // label keeps its side for as long as that side stays inside the frame and
+  // clear of the other pins, the labels placed before it and the frame's own
+  // buttons and card; once it loses that room it fades out where it stands.
+  // A hidden label looks for a side clear of all that and of the labels
+  // showing; with none, it may take the place of lower-ranked ones. Either way
+  // it fades in (and they out) only once that side has stayed the same and the
+  // pin nearly still (within DRIFT px) for SETTLE ms, so a turning globe never
+  // makes labels blink or hop from side to side. Its pin always shows.
   let activePin = null;
   const furniture = [...frame.querySelectorAll('.globe__legend, .globe__zoom, .globe__hint')];
   function layout() {
+    const now = performance.now();
     const box = container.getBoundingClientRect();
     const W = box.width;
     const H = box.height;
@@ -226,20 +232,34 @@ export async function mountGlobe(container, { events, home, reduced = false }) {
       p.xy = map.project(p.lngLat);
       taken.push([p.xy.x - 9, p.xy.y - 9, 18, 18]);
     }
+    const held = live.filter((p) => p.on).map((p) => [p, beside(p.side, p.xy, p.size)]);
+    let waiting = false;
     for (const p of order) {
-      let side = 'none';
+      const fits = (s, around) => {
+        const r = beside(s, p.xy, p.size);
+        return r[0] >= 6 && r[1] >= 6 && r[0] + r[2] <= W - 6 && r[1] + r[3] <= H - 6 && !taken.some((q) => overlaps(q, r)) && !around.some(([o, q]) => o !== p && overlaps(q, r));
+      };
+      let side = null;
+      let claim = false;
       if (live.includes(p)) {
-        for (const s of [p.prefer, ...SIDES]) {
-          const r = beside(s, p.xy, p.size);
-          if (r[0] >= 6 && r[1] >= 6 && r[0] + r[2] <= W - 6 && r[1] + r[3] <= H - 6 && !taken.some((q) => overlaps(q, r))) {
-            side = s;
-            taken.push(r);
-            break;
-          }
+        if (p.on && p !== activePin) side = fits(p.side, []) ? p.side : null;
+        else {
+          const tries = [p.side, p.prefer, ...SIDES];
+          side = tries.find((s) => fits(s, held)) ?? null;
+          if (!side) claim = !!(side = tries.find((s) => fits(s, [])) ?? null);
         }
       }
-      if (p.side !== side) p.el.dataset.side = p.side = side;
+      if (side !== p.wait?.side || Math.hypot(p.xy.x - p.wait.x, p.xy.y - p.wait.y) > DRIFT) p.wait = side && { side, since: now, ...p.xy };
+      const on = !!side && (p.on || p === activePin || now - p.wait.since >= SETTLE);
+      // a waiting label holds its side too, so two never appear on one spot;
+      // one taking lower-ranked labels' place holds it only once it shows
+      if (side && (on || !claim)) taken.push(beside(side, p.xy, p.size));
+      if (on && side !== p.side) p.el.dataset.side = p.side = side;
+      if (on !== p.on) p.el.classList.toggle('has-label', (p.on = on));
+      if (side && !on) waiting = true;
     }
+    // the map draws only while it moves: keep laying out until the waiting labels are in
+    if (waiting) map.triggerRepaint();
   }
   map.on('render', layout);
 
@@ -294,7 +314,7 @@ export async function mountGlobe(container, { events, home, reduced = false }) {
   const takeOver = () => idle(9000);
   ['mousedown', 'touchstart', 'dragstart'].forEach((ev) => map.on(ev, takeOver));
   map.on('zoomstart', (e) => e.originalEvent && idle(20000));
-  const halt = touch ? swipeToTurn(container, map, { takeOver, resting, away, signal }) : () => {};
+  const halt = touch ? swipeToTurn(container, map, { takeOver, signal }) : () => {};
   let last = 0;
   let raf = 0;
   const loop = (now) => {
@@ -339,6 +359,8 @@ export async function mountGlobe(container, { events, home, reduced = false }) {
 
 // a label's box beside its pin (pins are 22 px; labels keep 8 px clear)
 const SIDES = ['top', 'right', 'left', 'bottom'];
+const SETTLE = 400;
+const DRIFT = 24;
 function beside(side, { x, y }, [w, h]) {
   if (side === 'top') return [x - w / 2, y - 19 - h, w, h];
   if (side === 'bottom') return [x - w / 2, y + 19, w, h];
@@ -348,12 +370,10 @@ function beside(side, { x, y }, [w, h]) {
 const overlaps = (a, b) => a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3];
 
 /**
- * Sideways swipes turn the globe, with momentum; vertical swipes scroll the page.
- * A swipe only turns the longitude, so one that starts close over an event
- * after a fly-in also eases the camera back out to the whole globe: otherwise
- * it would slide along that one latitude, Sydney's being mostly ocean.
+ * Sideways swipes turn the globe, with momentum, at whatever zoom the visitor
+ * chose; vertical swipes scroll the page.
  */
-function swipeToTurn(container, map, { takeOver, resting, away, signal }) {
+function swipeToTurn(container, map, { takeOver, signal }) {
   container.style.touchAction = 'pan-y';
   let start = null;
   let turning = false;
@@ -361,23 +381,6 @@ function swipeToTurn(container, map, { takeOver, resting, away, signal }) {
   let lastT = 0;
   let vel = 0; // degrees per ms
   let glide = 0;
-  let settle = 0;
-  const settleOut = () => {
-    cancelAnimationFrame(settle);
-    let prev = performance.now();
-    const step = (now) => {
-      const k = 1 - Math.exp(-(now - prev) / 260);
-      prev = now;
-      const { zoom, lat } = resting();
-      const c = map.getCenter();
-      const z = map.getZoom();
-      const there = Math.abs(zoom - z) < 0.004 && Math.abs(lat - c.lat) < 0.03;
-      // only zoom and latitude: the finger keeps the longitude
-      map.jumpTo({ center: [c.lng, there ? lat : c.lat + (lat - c.lat) * k], zoom: there ? zoom : z + (zoom - z) * k });
-      if (!there) settle = requestAnimationFrame(step);
-    };
-    settle = requestAnimationFrame(step);
-  };
   const degPerPx = () => 360 / (512 * 2 ** map.getZoom());
   const turn = (deg) => {
     const c = map.getCenter();
@@ -408,7 +411,6 @@ function swipeToTurn(container, map, { takeOver, resting, away, signal }) {
         try {
           container.setPointerCapture(e.pointerId);
         } catch {}
-        if (away()) settleOut();
       } else if (Math.abs(dy) > 10) {
         start = null; // the page is scrolling
         return;
@@ -438,9 +440,6 @@ function swipeToTurn(container, map, { takeOver, resting, away, signal }) {
   };
   container.addEventListener('pointerup', release, { signal });
   container.addEventListener('pointercancel', () => (start = null), { signal });
-  // a fly-in takes the camera: stop any glide or settle that would cut it short
-  return () => {
-    cancelAnimationFrame(glide);
-    cancelAnimationFrame(settle);
-  };
+  // a fly-in takes the camera: stop any glide that would cut it short
+  return () => cancelAnimationFrame(glide);
 }

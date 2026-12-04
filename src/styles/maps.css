@@ -320,13 +320,13 @@
   color: var(--pearl);
   font: 650 0.74rem/1.2 var(--sans);
   white-space: nowrap;
-  pointer-events: none;
-  transition: opacity 0.25s, visibility 0.25s;
+  transition: opacity 0.35s var(--ease), scale 0.35s var(--ease), visibility 0.35s;
 }
-/* globe.js picks the side with room; with none free the label waits for a zoom */
-.gmark:not([data-side]) .gmark__label,
-.gmark[data-side='none'] .gmark__label {
+/* globe.js shows a label once a side of its pin has room; hidden, it keeps its
+   side, so it fades out where it stood instead of jumping */
+.gmark:not(.has-label) .gmark__label {
   opacity: 0;
+  scale: 0.92;
   visibility: hidden;
 }
 .gmark[data-side='top'] .gmark__label {
@@ -371,7 +371,8 @@
   transform: scale(1.35);
 }
 /* on the far side of the globe: hidden (globe.js), and not tappable either */
-.gmark.maplibregl-marker-covered {
+.gmark.maplibregl-marker-covered,
+.gmark.maplibregl-marker-covered .gmark__label {
   pointer-events: none;
 }
 

@@ -56,8 +56,10 @@ export async function mountGlobe(container, { events, home, reduced = false }) {
     place.status = next === 0 ? 'past' : next === place.events.length ? 'next' : 'both';
   }
   // labels are placed in this order when pins crowd: overall titles, then
-  // the rest he competed in, then the upcoming ones (each in date order)
-  const rank = (place) => (place.events.some((e) => e.featured) ? 0 : place.status === 'next' ? 2 : 1);
+  // his other medals, then the rest he competed in, then home, then the
+  // upcoming ones (each in date order)
+  const won = (place) => place.events.some((e) => t(`champs.events.${e.id}`).titles);
+  const rank = (place) => (place.events.some((e) => e.featured) ? 0 : won(place) ? 1 : place.status === 'next' ? 3 : 2);
   places.sort((a, b) => rank(a) - rank(b));
 
   const small = innerWidth < 720;
@@ -180,7 +182,7 @@ export async function mountGlobe(container, { events, home, reduced = false }) {
     // a marker on the far side is hidden, not ghosted over whatever faces the camera
     new Marker({ element: el, anchor: 'center', opacityWhenCovered: '0' }).setLngLat(lngLat).addTo(map);
     el.dataset.side = prefer;
-    const pin = { el, label: el.lastChild, lngLat, prefer, side: prefer, on: false, wait: null, size: null, xy: null };
+    const pin = { el, label: el.lastChild, lngLat, prefer, side: prefer, on: false, off: 0, want: { side: null, since: 0 }, size: null, xy: null };
     pins.push(pin);
     return pin;
   };
@@ -190,8 +192,8 @@ export async function mountGlobe(container, { events, home, reduced = false }) {
     place.pin.rank = rank(place);
     place.pin.el.addEventListener('click', () => api.flyTo(place.events[0].id), { signal });
   }
-  // home's label gives way only to the overall titles
-  pins.sort((a, b) => (a.rank ?? 0.5) - (b.rank ?? 0.5));
+  // home's label gives way to every championship he has competed in
+  pins.sort((a, b) => (a.rank ?? HOME_RANK) - (b.rank ?? HOME_RANK));
   const label = () => {
     homePin.label.textContent = t('globe.home');
     for (const place of places) {
@@ -202,16 +204,20 @@ export async function mountGlobe(container, { events, home, reduced = false }) {
     map.triggerRepaint();
   };
 
-  // Labels never overlap, and a label that shows holds still. Each frame the
-  // pins are laid out in turn, the one tapped first, then by rank. A showing
-  // label keeps its side for as long as that side stays inside the frame and
-  // clear of the other pins, the labels placed before it and the frame's own
-  // buttons and card; once it loses that room it fades out where it stands.
-  // A hidden label looks for a side clear of all that and of the labels
-  // showing; with none, it may take the place of lower-ranked ones. Either way
-  // it fades in (and they out) only once that side has stayed the same and the
-  // pin nearly still (within DRIFT px) for SETTLE ms, so a turning globe never
-  // makes labels blink or hop from side to side. Its pin always shows.
+  // Labels never overlap, and a label that shows holds still. Each frame
+  // works out where the labels belong: pin by pin, the one tapped first, then
+  // by rank, each label on the first side of its pin that stays inside the
+  // frame and clear of the pins, the frame's own buttons and card and the
+  // labels placed before it, facing away from any pins crowding it, a label
+  // already showing trying its own side first unless starting afresh would
+  // show more of the higher-ranked labels. The labels
+  // on screen follow that plan only once it has held, with the pin nearly
+  // still (within DRIFT px), for a moment: a hidden label fades in after
+  // SETTLE ms, and a showing one whose place has changed fades out after MOVE
+  // ms to come back where it belongs. Until then a showing label keeps its
+  // side, and fades out where it stands as soon as it loses its room, so a
+  // turning globe never makes labels blink or hop from side to side. Its pin
+  // always shows.
   let activePin = null;
   const furniture = [...frame.querySelectorAll('.globe__legend, .globe__zoom, .globe__hint')];
   function layout() {
@@ -219,7 +225,7 @@ export async function mountGlobe(container, { events, home, reduced = false }) {
     const box = container.getBoundingClientRect();
     const W = box.width;
     const H = box.height;
-    const taken = [...furniture, panel]
+    const base = [...furniture, panel]
       .filter((el) => el?.getClientRects().length)
       .map((el) => {
         const r = el.getBoundingClientRect();
@@ -230,35 +236,60 @@ export async function mountGlobe(container, { events, home, reduced = false }) {
     for (const p of live) {
       p.size ??= [p.label.offsetWidth, p.label.offsetHeight];
       p.xy = map.project(p.lngLat);
-      taken.push([p.xy.x - 9, p.xy.y - 9, 18, 18]);
+      base.push([p.xy.x - 9, p.xy.y - 9, 18, 18]);
     }
-    const held = live.filter((p) => p.on).map((p) => [p, beside(p.side, p.xy, p.size)]);
+    const fit = (p, side, taken) => {
+      const r = beside(side, p.xy, p.size);
+      return r[0] >= 6 && r[1] >= 6 && r[0] + r[2] <= W - 6 && r[1] + r[3] <= H - 6 && !taken.some((q) => overlaps(q, r)) ? r : null;
+    };
+    // two plans: the labels showing keep their sides, or every label starts
+    // afresh; the fresh one wins only if it shows more of what matters most
+    const plan = (keep) => {
+      const taken = [...base];
+      let score = 0;
+      const wants = order.map((p) => {
+        let want = null;
+        if (live.includes(p)) {
+          for (const s of sides(p, live, keep(p))) {
+            const r = fit(p, s, taken);
+            if (r) {
+              want = s;
+              taken.push(r);
+              score += 16 ** (3 - (p.rank ?? HOME_RANK));
+              break;
+            }
+          }
+        }
+        return want;
+      });
+      return { wants, score };
+    };
+    const kept = plan((p) => p.on);
+    const fresh = plan((p) => p === activePin && p.on);
+    const { wants } = fresh.score > kept.score ? fresh : kept;
+    for (const [i, p] of order.entries()) {
+      const want = wants[i];
+      if (want !== p.want.side || (want && Math.hypot(p.xy.x - p.want.x, p.xy.y - p.want.y) > DRIFT)) p.want = { side: want, since: now, ...p.xy };
+    }
+    const taken = [...base];
     let waiting = false;
     for (const p of order) {
-      const fits = (s, around) => {
-        const r = beside(s, p.xy, p.size);
-        return r[0] >= 6 && r[1] >= 6 && r[0] + r[2] <= W - 6 && r[1] + r[3] <= H - 6 && !taken.some((q) => overlaps(q, r)) && !around.some(([o, q]) => o !== p && overlaps(q, r));
-      };
+      const { side: want } = p.want;
+      const held = now - p.want.since;
       let side = null;
-      let claim = false;
-      if (live.includes(p)) {
-        if (p.on && p !== activePin) side = fits(p.side, []) ? p.side : null;
-        else {
-          const tries = [p.side, p.prefer, ...SIDES];
-          side = tries.find((s) => fits(s, held)) ?? null;
-          if (!side) claim = !!(side = tries.find((s) => fits(s, [])) ?? null);
-        }
-      }
-      if (side !== p.wait?.side || Math.hypot(p.xy.x - p.wait.x, p.xy.y - p.wait.y) > DRIFT) p.wait = side && { side, since: now, ...p.xy };
-      const on = !!side && (p.on || p === activePin || now - p.wait.since >= SETTLE);
-      // a waiting label holds its side too, so two never appear on one spot;
-      // one taking lower-ranked labels' place holds it only once it shows
-      if (side && (on || !claim)) taken.push(beside(side, p.xy, p.size));
+      if (p === activePin) side = p.on && fit(p, p.side, taken) ? p.side : want;
+      else if (p.on) side = fit(p, p.side, taken) && (want === p.side || held < MOVE) ? p.side : null;
+      else if (want && held >= SETTLE && now - p.off >= SETTLE && fit(p, want, taken)) side = want;
+      if (side) taken.push(beside(side, p.xy, p.size));
+      const on = !!side;
       if (on && side !== p.side) p.el.dataset.side = p.side = side;
-      if (on !== p.on) p.el.classList.toggle('has-label', (p.on = on));
-      if (side && !on) waiting = true;
+      if (on !== p.on) {
+        p.el.classList.toggle('has-label', (p.on = on));
+        if (!on) p.off = now;
+      }
+      if (on ? side !== want : want) waiting = true;
     }
-    // the map draws only while it moves: keep laying out until the waiting labels are in
+    // the map draws only while it moves: keep laying out until the labels are where they belong
     if (waiting) map.triggerRepaint();
   }
   map.on('render', layout);
@@ -357,15 +388,37 @@ export async function mountGlobe(container, { events, home, reduced = false }) {
   return api;
 }
 
-// a label's box beside its pin (pins are 22 px; labels keep 8 px clear)
-const SIDES = ['top', 'right', 'left', 'bottom'];
+// a label's box beside its pin (pins are 22 px; labels keep 8 px clear), or
+// off one of its corners when the pins crowd
+const DIRS = { top: [0, -1], right: [1, 0], left: [-1, 0], bottom: [0, 1], 'top-right': [1, -1], 'top-left': [-1, -1], 'bottom-right': [1, 1], 'bottom-left': [-1, 1] };
+const SIDES = Object.keys(DIRS);
+const CROWD = 80;
+// the sides to try, in order: a label among other pins faces away from them,
+// so a cluster's labels fan out; a pin on its own keeps the side it has
+function sides(p, live, keep) {
+  let ax = 0;
+  let ay = 0;
+  for (const q of live) {
+    const d = Math.hypot(p.xy.x - q.xy.x, p.xy.y - q.xy.y);
+    if (q !== p && d > 0.5 && d < CROWD) {
+      ax += (p.xy.x - q.xy.x) / d;
+      ay += (p.xy.y - q.xy.y) / d;
+    }
+  }
+  const away = ([x, y]) => (x * ax + y * ay) / Math.hypot(x, y);
+  const ranked = ax || ay ? [...SIDES].sort((a, b) => away(DIRS[b]) - away(DIRS[a])) : [p.side, p.prefer, ...SIDES];
+  return keep ? [p.side, ...ranked] : ranked;
+}
+const HOME_RANK = 2.5;
 const SETTLE = 400;
+const MOVE = 1000;
 const DRIFT = 24;
 function beside(side, { x, y }, [w, h]) {
   if (side === 'top') return [x - w / 2, y - 19 - h, w, h];
   if (side === 'bottom') return [x - w / 2, y + 19, w, h];
   if (side === 'right') return [x + 19, y - h / 2, w, h];
-  return [x - 19 - w, y - h / 2, w, h];
+  if (side === 'left') return [x - 19 - w, y - h / 2, w, h];
+  return [side.endsWith('right') ? x + 10 : x - 10 - w, side.startsWith('top') ? y - 10 - h : y + 10, w, h];
 }
 const overlaps = (a, b) => a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3];
 

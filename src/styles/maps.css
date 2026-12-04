@@ -349,6 +349,19 @@
   top: 50%;
   translate: 0 -50%;
 }
+/* off a corner, where the pins crowd: 10 px out each way, as in globe.js */
+.gmark[data-side^='top-'] .gmark__label {
+  bottom: calc(50% + 10px);
+}
+.gmark[data-side^='bottom-'] .gmark__label {
+  top: calc(50% + 10px);
+}
+.gmark[data-side$='-right'] .gmark__label {
+  left: calc(50% + 10px);
+}
+.gmark[data-side$='-left'] .gmark__label {
+  right: calc(50% + 10px);
+}
 /* upcoming: an open gold ring, still to be filled */
 .gmark--next .gmark__core {
   background: transparent;

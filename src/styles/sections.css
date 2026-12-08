@@ -361,6 +361,13 @@
   width: 16px;
   height: 16px;
 }
+/* phones: the film below brings its own headroom (its copy clears the nav),
+   so the cards end flush and the two sections sit as close as the others */
+@media (max-width: 720px) {
+  .champs {
+    padding-bottom: 0;
+  }
+}
 /* the results under the globe: two across where there's room */
 .champs__cards {
   display: grid;

@@ -1,5 +1,5 @@
 // Everything about Zoltan that is a fact rather than wording: contact details,
-// locations, prices and events. Wording for both languages lives in src/i18n/;
+// locations, prices and events. Wording lives in src/i18n/;
 // open questions are in docs/CONTENT-TODO.md.
 
 // From zwellness.hu (Z-Wellness, Kódor Zoltán e.v.)
@@ -16,17 +16,14 @@ export const CONTACT = {
 };
 
 // One personalised treatment: methods are chosen after consultation and
-// assessment. Fixed price; never extra if it runs longer.
+// assessment. Fixed price; no extra charge if it runs longer.
 export const TREATMENT = { minutes: 60 };
-
-// Prices are shown in euros; in Hungarian his forint price follows beneath.
-// €60 is about 22 000 Ft at the current rate (Zoltan's own figure, 24 Nov 2026).
 
 // Where Zoltan works, with the price at each. Names and addresses live in
 // i18n under locations.<id>; `query` is what Google/Apple Maps search for.
 // Budapest is only published as a district (Sashalom), so its pin marks the area.
 export const LOCATIONS = [
-  { id: 'budapest', price: { eur: 60, huf: 22000 }, lngLat: [19.17397, 47.51038], query: 'Sashalom, Budapest XVI. kerület' },
+  { id: 'budapest', price: { eur: 60 }, lngLat: [19.17397, 47.51038], query: 'Sashalom, Budapest XVI. kerület' },
 ];
 
 // Where the arcs on the championship globe start

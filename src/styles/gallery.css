@@ -238,16 +238,15 @@
   .gallery__head {
     align-items: stretch;
   }
+  /* the four categories share one line, nothing to scroll: a scrolling pill
+     carried its glass rim along with it and cut the last category off */
   .filters {
     flex-wrap: nowrap;
-    max-width: 100%;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .filters::-webkit-scrollbar {
-    display: none;
+    width: 100%;
   }
   .filter {
-    flex: none;
+    flex: 1 1 auto;
+    padding-inline: 0.4rem;
+    white-space: nowrap;
   }
 }

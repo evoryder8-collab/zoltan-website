@@ -57,52 +57,6 @@
   line-height: 1.8;
   max-width: 58ch;
 }
-.about__quote {
-  position: relative;
-  margin: 2rem 0 0;
-  padding: 0 0 0 1.6rem;
-  border-left: 2px solid var(--crimson);
-}
-.about__quote p {
-  margin: 0 0 0.5rem;
-  color: var(--pearl);
-  font: italic 400 clamp(1.4rem, 2.2vw, 1.85rem) / 1.35 var(--serif);
-}
-.about__quote cite {
-  color: var(--pearl-faint);
-  font-style: normal;
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-}
-.stats {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
-  margin-top: clamp(3rem, 6vw, 5rem);
-  padding: 0;
-  list-style: none;
-}
-.stat {
-  padding: 1.5rem 1.4rem;
-  border-radius: var(--r-md);
-}
-.stat__value {
-  display: block;
-  font: 400 clamp(1.25rem, 2vw, 1.85rem) / 1.12 var(--serif);
-  color: var(--pearl);
-  text-wrap: balance;
-}
-.stat__label {
-  display: block;
-  margin-top: 0.4rem;
-  color: var(--pearl-faint);
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
 @media (max-width: 900px) {
   .about__grid {
     grid-template-columns: 1fr;
@@ -114,9 +68,6 @@
   }
   .about__figure img {
     height: 440px;
-  }
-  .stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -227,21 +178,6 @@
   font: 400 clamp(2.2rem, 3.6vw, 3rem) / 1 var(--serif);
   letter-spacing: -0.01em;
 }
-.price__huf {
-  display: block;
-  margin-top: 0.7rem;
-  color: var(--pearl);
-  font: 400 clamp(1.55rem, 2.3vw, 1.95rem) / 1.05 var(--serif);
-  letter-spacing: 0;
-}
-.price__huf small {
-  display: block;
-  margin-bottom: 0.3rem;
-  color: var(--pearl-faint);
-  font: 750 0.68rem/1.2 var(--sans);
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-}
 .price .btn {
   margin-top: auto;
   max-width: 100%;
@@ -253,7 +189,6 @@
 .policy {
   --tone-0: rgba(240, 212, 154, 0.8);
   --tone-1: #e3253f;
-  --tone-2: #8a0a21;
   display: grid;
   gap: 1rem;
   margin-top: 18px;
@@ -266,7 +201,7 @@
 }
 .policy__tiers {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
   margin: 0;
   padding: 0;
@@ -405,22 +340,6 @@
     font-size: 0.8rem;
   }
 }
-.treatments__note {
-  margin: 2rem 0 0;
-  color: var(--pearl-dim);
-}
-.treatments__note a {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35em;
-  color: var(--pearl);
-  font-weight: 700;
-  text-underline-offset: 0.25em;
-}
-.treatments__note .i {
-  width: 1.1em;
-  height: 1.1em;
-}
 @media (max-width: 900px) {
   .steps,
   .treatment__grid {
@@ -447,7 +366,7 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr));
   gap: 14px;
-  margin: 0;
+  margin: 28px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -535,6 +454,17 @@
 .event__go:disabled .i {
   color: inherit;
 }
+/* small phones: every title pill on one line down to 344px (the longest,
+   "Nations Finalist · Representing Hungary", measures 250px at full size) */
+@media (max-width: 380px) {
+  .event {
+    padding-inline: 1.4rem;
+  }
+  .event__title {
+    padding-inline: 0.7rem;
+    font-size: 0.78rem;
+  }
+}
 .event.is-active {
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.28),
@@ -580,9 +510,14 @@
 }
 .training__points li {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 0.8rem;
-  font-weight: 600;
+  color: var(--pearl-dim);
+  line-height: 1.55;
+}
+.training__points strong {
+  color: var(--pearl);
+  font-weight: 700;
 }
 .training__points .i {
   width: 22px;
@@ -592,6 +527,7 @@
   background: rgba(227, 37, 63, 0.35);
   color: var(--pearl);
   flex: none;
+  margin-top: 0.1em;
 }
 
 /* ───────── contact ───────── */

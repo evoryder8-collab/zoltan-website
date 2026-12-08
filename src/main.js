@@ -17,7 +17,6 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 
-import hu from './i18n/hu.js';
 import en from './i18n/en.js';
 import { registerDictionaries, setLang, storedLang } from './i18n/index.js';
 import { detectLang } from './lib/lang.js';
@@ -28,13 +27,12 @@ import { initGlass } from './lib/glass.js';
 import { initSilk } from './lib/silk.js';
 import { sound } from './lib/audio.js';
 import { tilt, initTilt, buzz } from './lib/tilt.js';
-import { mountRibbon } from './lib/ribbon.js';
 import { mountAura } from './lib/aura.js';
 
 import { runIntro } from './components/intro.js';
 import { playOpening } from './components/opening.js';
 import { initNav } from './components/nav.js';
-import { renderTicker, renderName, prepareHero, enterHero } from './components/hero.js';
+import { renderName, prepareHero, enterHero } from './components/hero.js';
 import { renderSections, initTopics } from './components/sections.js';
 import { renderEvents, initChampionships } from './components/championships.js';
 import { initGallery } from './components/gallery.js';
@@ -48,22 +46,19 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const root = document.documentElement;
 
 // ── language first, so nothing renders in the wrong one ──
-registerDictionaries({ hu, en });
-// English unless the visitor picked Hungarian (in the nav) or the link says so
+registerDictionaries({ en });
 setLang(detectLang({ search: location.search, stored: storedLang() }), { persist: false });
 
 // ── static markup ──
 document.querySelectorAll('svg.laurel-svg').forEach((svg) => drawLaurelSvg(svg));
 document.querySelector('.training__laurel').classList.add('is-static');
 renderName();
-renderTicker();
 renderSections();
 renderEvents();
 fillIcons();
 markPlaceholders();
 
 // ── shared systems ──
-const ribbon = mountRibbon(document.querySelector('.ticker'), document.querySelector('.ticker__track'), '.ticker__set');
 const silk = initSilk(document.getElementById('silk'), { reduced });
 const glass = initGlass();
 const reveals = initReveals({ reduced });
@@ -91,11 +86,9 @@ initChampionships({
 });
 
 // ── the language can change at any time ──
-const RENDERED = '#stats [data-reveal], #treatment-steps [data-reveal], #treatment-prices [data-reveal], #event-cards [data-reveal]';
+const RENDERED = '#treatment-steps [data-reveal], #treatment-prices [data-reveal], #event-cards [data-reveal]';
 addEventListener('langchange', () => {
   renderName();
-  renderTicker();
-  ribbon.refresh();
   renderSections();
   renderEvents();
   fillIcons();
@@ -113,7 +106,7 @@ addEventListener('pointerdown', (e) => {
   if (!e.target.closest(INTERACTIVE)) sound.ripple(e.clientX / innerWidth - 0.5);
 }, { passive: true });
 document.addEventListener('click', (e) => {
-  if (e.target.closest('a, .topic, .filter, .langswitch button, .event__go')) sound.tap();
+  if (e.target.closest('a, .topic, .filter, .event__go')) sound.tap();
   if (e.target.closest('a, button')) buzz(6);
 });
 

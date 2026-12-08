@@ -197,7 +197,8 @@ export async function mountGlobe(container, { events, home, reduced = false }) {
   const label = () => {
     homePin.label.textContent = t('globe.home');
     for (const place of places) {
-      place.pin.label.textContent = [t(`champs.events.${place.events[0].id}.city`), ...place.events.map((e) => e.end.slice(0, 4))].join(' · ');
+      // the country and the year(s); the card names the city
+      place.pin.label.textContent = [t(`champs.events.${place.events[0].id}.country`), ...place.events.map((e) => e.end.slice(0, 4))].join(' · ');
     }
     for (const pin of pins) pin.size = null;
     if (shown) open(shown);

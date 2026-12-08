@@ -5,16 +5,46 @@
 // off later. The soundtrack steps back while it speaks. Browsers only let a video speak unprompted after a tap has
 // played it, so the visitor's taps on the page unlock it on the way down.
 // Below it, the Bulgarian ticket celebrates each time it comes into view.
+// Professional Development, the next section, shows Len Liang's clip the
+// same way, kept quiet: the soundtrack carries on under it.
 import { t } from '../i18n/index.js';
 import { whileNear } from '../lib/lazy.js';
 import { sound } from '../lib/audio.js';
 import { buzz } from '../lib/tilt.js';
-import { confetti } from '../lib/confetti.js';
 
 const BASE = import.meta.env.BASE_URL;
 
+// a film's file is fetched when it's close; on phones let go again when it's far away
+function lazySrc(video, file) {
+  whileNear(video, {
+    near: '800px',
+    far: matchMedia('(pointer: coarse)').matches ? '2400px' : null,
+    mount: () => {
+      video.src = `${BASE}media/${file}`;
+      video.preload = 'auto';
+    },
+    unmount: () => {
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+    },
+  });
+}
+
+// Len Liang's clip: a quiet loop while it's on screen. Its section is hidden
+// in index.html until the clip is in public/media.
+function initMentor({ reduced }) {
+  const video = document.querySelector('#development:not([hidden]) .verdict__video');
+  if (!video) return;
+  video.poster = `${BASE}media/len-liang-poster.jpg`;
+  lazySrc(video, 'len-liang-720.mp4');
+  if (reduced) video.controls = true;
+  else new IntersectionObserver(([e]) => (e.isIntersecting ? video.play().catch(() => {}) : video.pause()), { threshold: 0.45 }).observe(video);
+}
+
 export function initHonours({ reduced }) {
-  const film = document.querySelector('.verdict__film');
+  initMentor({ reduced });
+  const film = document.querySelector('#recognition .verdict__film');
   const video = film.querySelector('.verdict__video');
   const btn = film.querySelector('.verdict__sound');
   const label = btn.querySelector('.verdict__sound-label');
@@ -27,20 +57,7 @@ export function initHonours({ reduced }) {
   };
   addEventListener('langchange', sync);
 
-  // set when it's close; on phones let go again when it's far away
-  whileNear(video, {
-    near: '800px',
-    far: matchMedia('(pointer: coarse)').matches ? '2400px' : null,
-    mount: () => {
-      video.src = `${BASE}media/verdict-720.mp4`;
-      video.preload = 'auto';
-    },
-    unmount: () => {
-      video.pause();
-      video.removeAttribute('src');
-      video.load();
-    },
-  });
+  lazySrc(video, 'verdict-720.mp4');
 
   if (reduced) {
     video.controls = true;
@@ -150,7 +167,7 @@ export function initHonours({ reduced }) {
   sync();
 }
 
-// The ticket gives a small shake and throws confetti once it's fully in view,
+// The ticket gives a small shake and a glint once it's fully in view,
 // after its card has settled; it does it again whenever the visitor leaves
 // and comes back (a refresh included).
 function celebrateTicket() {
@@ -170,7 +187,6 @@ function celebrateTicket() {
     ticket.classList.remove('is-won');
     void ticket.offsetWidth; // restart the shake
     ticket.classList.add('is-won');
-    confetti(ticket, { count: innerWidth < 760 ? 48 : 70 });
     if (!sound.speaking.size) sound.sparkle();
   };
   ticket.addEventListener('animationend', (e) => e.animationName === 'ticket-won' && ticket.classList.remove('is-won'));

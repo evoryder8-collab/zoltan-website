@@ -14,5 +14,4 @@ high-passed, made mono, peak-levelled to -1 dBFS and encoded as 96 kbps MP3.
 | `whoosh.mp3` | globe and map flights, the name's flight and the portal widening in the opening | [Deep Whoosh #1](https://freesound.org/people/Kinoton/sounds/351256) | Kinoton | CC0 1.0 |
 | `silk.mp3` | touching the silk backdrop | [Fabric Flap.wav](https://freesound.org/people/akennedybrewer/sounds/389170) | akennedybrewer | CC0 1.0 |
 | `swell.mp3` | the opening portal | [Movie Swell 2](https://freesound.org/people/jordivburgel/sounds/218524) | jordivburgel | CC0 1.0 |
-| `pop.mp3` | the Bulgarian ticket's confetti | [Balloon Pop / Christmas cracker / Confetti Cannon](https://freesound.org/people/Breviceps/sounds/458398) | Breviceps | CC0 1.0 |
-| `sparkle.mp3` | the Bulgarian ticket's confetti | [Sparkle](https://freesound.org/people/nomiqbomi/sounds/578803) | nomiqbomi | CC0 1.0 |
+| `sparkle.mp3` | the Bulgarian ticket's glint | [Sparkle](https://freesound.org/people/nomiqbomi/sounds/578803) | nomiqbomi | CC0 1.0 |

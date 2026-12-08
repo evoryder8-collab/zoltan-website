@@ -14,15 +14,14 @@ import './styles/maps.css';
 import './styles/terms.css';
 import './styles/bio.css';
 
-import hu from './i18n/hu.js';
 import en from './i18n/en.js';
-import { registerDictionaries, setLang, storedLang, getLang, t } from './i18n/index.js';
+import { registerDictionaries, setLang, storedLang, t } from './i18n/index.js';
 import { detectLang } from './lib/lang.js';
 import { CONTACT, LOCATIONS, TREATMENT } from './config.js';
 import { fillIcons, icon } from './lib/icons.js';
 import { drawLaurelSvg } from './lib/laurel.js';
 import { esc, initReveals, setVar } from './lib/dom.js';
-import { eur, huf } from './lib/price.js';
+import { eur } from './lib/price.js';
 import { initGlass } from './lib/glass.js';
 import { initSilk } from './lib/silk.js';
 import { mountAura } from './lib/aura.js';
@@ -48,11 +47,9 @@ const root = document.documentElement;
 const $ = (s) => document.querySelector(s);
 const IMG = '../img/';
 
-registerDictionaries({ hu, en });
+registerDictionaries({ en });
 setLang(detectLang({ search: location.search, stored: storedLang(), languages: navigator.languages }), { persist: false });
 const cheapest = () => LOCATIONS.reduce((a, b) => (b.price.eur < a.price.eur ? b : a)).price;
-// the forint price beneath the euros, in Hungarian only, labelled
-const hufLine = (price, cls, key) => (huf(price) ? `<span class="${cls}"><small>${esc(t('treatments.inForints'))}</small>${esc(key ? t(key, { price: huf(price) }) : huf(price))}</span>` : '');
 
 // ── the cards: [id, tone, icon, href | action, extras] ──
 const CARDS = {
@@ -116,7 +113,7 @@ function renderTicker() {
 }
 
 function renderBook() {
-  $('.book__detail').innerHTML = esc(t('bio.bookDetail', { price: eur(cheapest()) })) + hufLine(cheapest(), 'book__huf', 'treatments.inForintsFrom');
+  $('.book__detail').textContent = t('bio.bookDetail', { price: eur(cheapest()) });
   // the invitation, word by word, so each can rise and gleam in turn
   $('#book-invite').innerHTML = t('bio.bookInvite')
     .split(' ')
@@ -129,7 +126,7 @@ function renderPlaces() {
     (loc) => `
     <article class="place glass" data-reveal>
       <p class="place__name">${icon('pin')}<span>${esc(t(`locations.${loc.id}.name`))}</span></p>
-      <p class="place__price">${esc(eur(loc.price))}${hufLine(loc.price, 'place__huf')}<small>${esc(t('treatments.duration', { n: TREATMENT.minutes }))}</small></p>
+      <p class="place__price">${esc(eur(loc.price))}<small>${esc(t('treatments.duration', { n: TREATMENT.minutes }))}</small></p>
       <p class="place__addr">${esc(t(`locations.${loc.id}.address`))}</p>
       <div class="place__actions">
         <button type="button" class="place__btn" data-copy="${esc(t(`locations.${loc.id}.address`))}">${icon('copy')}<span>${esc(t('bio.copy'))}</span></button>
@@ -198,13 +195,7 @@ addEventListener('langchange', () => {
 reveals.observe(document.querySelectorAll('.links [data-reveal], #places [data-reveal]'));
 glass.track();
 
-// ── language and sound ──
-const langBtns = document.querySelectorAll('.langswitch button');
-const syncLang = () => langBtns.forEach((b) => b.setAttribute('aria-pressed', b.dataset.lang === getLang()));
-langBtns.forEach((b) => b.addEventListener('click', () => b.dataset.lang !== getLang() && setLang(b.dataset.lang)));
-addEventListener('langchange', syncLang);
-syncLang();
-
+// ── sound ──
 const st = $('.sound-toggle');
 st.hidden = !sound.supported;
 const syncSound = () => {
@@ -321,7 +312,7 @@ function renderSheet() {
     <button type="button" class="sheet__place" role="radio" aria-checked="${loc.id === place}" data-place="${loc.id}">
       <span class="sheet__place-name">${esc(t(`locations.${loc.id}.name`))}</span>
       <span class="sheet__place-addr">${esc(t(`locations.${loc.id}.address`))}</span>
-      <span class="sheet__place-price">${esc(eur(loc.price))}${hufLine(loc.price, 'sheet__place-huf')}</span>
+      <span class="sheet__place-price">${esc(eur(loc.price))}</span>
     </button>`,
   ).join('');
   $('#sheet-wa').href = waLink(CONTACT.whatsapp, t('treatments.waText', { where: t(`locations.${place}.in`) }));

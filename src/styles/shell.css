@@ -44,9 +44,19 @@
 .intro__kicker {
   margin: 0;
   font: 650 0.68rem/1.3 var(--sans);
-  letter-spacing: 0.32em;
+  /* one line on every phone: the spacing gives way first, then (below) the
+     size. The card leaves the line 100vw - 96px; its 35 letters measure
+     19.2em, and 7px is kept spare. */
+  letter-spacing: clamp(0.08em, (100vw - 312px) / 35, 0.32em);
+  white-space: nowrap;
   text-transform: uppercase;
   color: var(--pearl-dim);
+}
+@media (max-width: 350px) {
+  .intro__kicker {
+    font-size: 0.62rem;
+    letter-spacing: clamp(0.06em, (100vw - 294px) / 35, 0.32em);
+  }
 }
 .intro__title {
   margin: 0.12em 0 0.05em;
@@ -66,8 +76,11 @@
   display: block;
   margin: 0 0 1.6rem;
   color: var(--pearl);
-  font-size: 0.9rem;
+  /* one line down to 352px-wide phones (the line and its dot measure
+     20.5em + 7px); narrower than that it folds into two even lines */
+  font-size: clamp(0.75rem, (100vw - 108px) / 20.5, 0.9rem);
   font-weight: 600;
+  text-wrap: balance;
 }
 .intro__line::before {
   content: '';
@@ -291,8 +304,8 @@
   text-decoration: none;
 }
 .nav__mark {
-  width: 30px;
-  height: 30px;
+  width: 37px;
+  height: 37px;
   color: var(--ember);
   overflow: visible;
 }
@@ -319,47 +332,6 @@
   display: flex;
   align-items: center;
   gap: 8px;
-}
-.langswitch {
-  position: relative;
-  display: flex;
-  padding: 3px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.06);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
-}
-.langswitch button {
-  position: relative;
-  z-index: 1;
-  width: 38px;
-  height: 32px;
-  padding: 0;
-  border: 0;
-  border-radius: 999px;
-  background: none;
-  color: var(--pearl-dim);
-  font-size: 0.74rem;
-  font-weight: 750;
-  letter-spacing: 0.08em;
-  cursor: pointer;
-  transition: color 0.3s;
-}
-.langswitch button[aria-pressed='true'] {
-  color: var(--pearl);
-}
-.langswitch__thumb {
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 38px;
-  height: 32px;
-  border-radius: 999px;
-  background: linear-gradient(160deg, #e6283f, #9e0c25);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 4px 14px -4px rgba(227, 37, 63, 0.8);
-  transition: transform 0.5s var(--spring);
-}
-html[lang='en'] .langswitch__thumb {
-  transform: translateX(38px);
 }
 .sound-toggle {
   display: grid;
@@ -602,6 +574,11 @@ html[lang='en'] .langswitch__thumb {
   text-align: center;
   border-top: 1px solid var(--line);
   background: linear-gradient(180deg, transparent, rgba(11, 6, 7, 0.85) 40%);
+}
+@media (max-width: 720px) {
+  .footer {
+    padding-top: 2.5rem;
+  }
 }
 .footer__mark {
   font: 400 clamp(3.2rem, 12.5vw, 13rem) / 0.95 var(--serif);

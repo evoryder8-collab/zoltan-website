@@ -1,7 +1,6 @@
 // The intro asks one thing: sound on? A big "Yes (recommended)" and a quieter
 // "No". The tap is the gesture that lets audio start and iOS ask for motion
-// access, and it goes straight into the opening (opening.js). The site opens in
-// English; the nav's switch changes the language.
+// access, and it goes straight into the opening (opening.js).
 // Nothing changes on hover: iOS swallows a tap whose hover changes the page.
 // Shown once per session.
 import { sound } from '../lib/audio.js';

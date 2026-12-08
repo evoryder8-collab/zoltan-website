@@ -1,6 +1,6 @@
 # Zoltan website
 
-Bilingual (Hungarian / English) one-page site for Zoltan, massage therapist and AusMC 2026 Overall Winner. Crimson silk background, liquid-glass panels, a 3D laurel and medal (three.js), a championship globe and studio map (MapLibre + OpenFreeMap) and Zoltan's soundtrack under synthesised UI sounds.
+One-page site, in English, for Zoltan, massage therapist and AusMC 2026 Overall Winner. Crimson silk background, liquid-glass panels, a 3D laurel and medal (three.js), a championship globe and studio map (MapLibre + OpenFreeMap) and Zoltan's soundtrack under synthesised UI sounds.
 
 Design: `docs/superpowers/specs/2026-10-27-zoltan-website-design.md`. Missing content: `docs/CONTENT-TODO.md`.
 
@@ -25,9 +25,9 @@ Every push to `main` runs `.github/workflows/deploy.yml` (tests, build, deploy t
 
 ## Edit content
 
-- Words, both languages: `src/i18n/hu.js` and `src/i18n/en.js`. Text in `[brackets]` shows as a placeholder on the page.
+- Words: `src/i18n/en.js`. Text in `[brackets]` shows as a placeholder on the page. The site is English only (Zoltan, 8 Dec 2026); `src/lib/lang.js` says how to add a language back.
 - Phone, WhatsApp, email, socials, studio locations and prices, championship locations: `src/config.js`.
-- Gallery photos: add the source to `GALLERY` in `scripts/build-images.py`, run `npm run images`, add the entry to `src/data/gallery.js` and a caption under `gallery.captions` in both language files.
+- Gallery photos: add the source to `GALLERY` in `scripts/build-images.py`, run `npm run images`, add the entry to `src/data/gallery.js` and a caption under `gallery.captions` in `src/i18n/en.js`.
 - Share image and home-screen icon: `npm run social` (uses macOS fonts).
 
 ## How it is built
@@ -40,7 +40,7 @@ Every push to `main` runs `.github/workflows/deploy.yml` (tests, build, deploy t
 - `src/lib/space.js`: the universe around the globe (nebula, stars, shooting stars)
 - `src/components/orbs.js`: the floating contact jewels, each asking before it leaves the site
 - `src/lib/audio.js`: the soundtrack (`src/media/soundtrack.m4a`, looped, stepped back under the films) and the UI sounds synthesised with Web Audio; off until the visitor turns it on
-- Language: `?lang=hu|en`, then the saved choice, then the browser language
+- Language: English only; the dictionary and `data-i18n` plumbing stay, so another language is a dictionary and a switch away
 - `prefers-reduced-motion` turns off the intro animation, ripples, orbit and marquee
 
 ## Before going live

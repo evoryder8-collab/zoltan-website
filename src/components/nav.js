@@ -1,5 +1,5 @@
-// Nav pill (sections, HU/EN, sound, book) and anchor scrolling.
-import { setLang, getLang, t } from '../i18n/index.js';
+// Nav pill (sections, sound, book) and anchor scrolling.
+import { t } from '../i18n/index.js';
 import { sound } from '../lib/audio.js';
 import { drawLaurelSvg } from '../lib/laurel.js';
 import { buzz } from '../lib/tilt.js';
@@ -19,17 +19,6 @@ export function initNav({ lenis }) {
     sound.tap();
     replayIntro();
   });
-
-  // language
-  const langBtns = nav.querySelectorAll('.langswitch button');
-  const syncLang = () => langBtns.forEach((b) => b.setAttribute('aria-pressed', b.dataset.lang === getLang()));
-  langBtns.forEach((b) =>
-    b.addEventListener('click', () => {
-      if (b.dataset.lang !== getLang()) setLang(b.dataset.lang);
-    }),
-  );
-  addEventListener('langchange', syncLang);
-  syncLang();
 
   // sound
   const st = nav.querySelector('.sound-toggle');
@@ -99,7 +88,7 @@ export function initNav({ lenis }) {
     },
     { rootMargin: '-45% 0px -50% 0px' },
   );
-  ['about', 'treatments', 'championships', 'gallery', 'training', 'contact'].forEach((id) => io.observe(document.getElementById(id)));
+  links.forEach((a, id) => io.observe(document.getElementById(id)));
 
   return {
     show() {

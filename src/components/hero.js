@@ -1,16 +1,7 @@
-// Hero entrance and the results ticker. The 3D laurel is mounted by main.js.
+// Hero entrance. The 3D laurel is mounted by main.js.
 import { gsap } from 'gsap';
 import { t } from '../i18n/index.js';
 import { esc } from '../lib/dom.js';
-
-export function renderTicker() {
-  const items = t('ticker');
-  const set = items.map((s) => `<span class="ticker__item">${esc(s)}<span class="leaf" aria-hidden="true"></span></span>`).join('');
-  // two identical halves, each long enough for wide screens, so -50% loops seamlessly
-  const half = `<span class="ticker__set">${set}${set}</span>`;
-  const track = document.querySelector('.ticker__track');
-  track.innerHTML = half + half.replace('class="ticker__set"', 'class="ticker__set" aria-hidden="true"');
-}
 
 export function renderName() {
   const first = t('name.first');

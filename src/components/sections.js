@@ -1,4 +1,4 @@
-// The content sections that are plain markup: about stats, the treatment,
+// The content sections that are plain markup: the treatment,
 // training, contact and every booking link on the page. Everything re-renders
 // when the language changes.
 import { CONTACT, TREATMENT, LOCATIONS } from '../config.js';
@@ -6,17 +6,12 @@ import { t } from '../i18n/index.js';
 import { waLink, mailLink } from '../lib/links.js';
 import { icon } from '../lib/icons.js';
 import { esc } from '../lib/dom.js';
-import { eur, huf } from '../lib/price.js';
+import { eur } from '../lib/price.js';
 
 let topic = 'booking';
 let studio = LOCATIONS[0].id;
 
 export function renderSections() {
-  // about
-  document.getElementById('stats').innerHTML = t('about.stats')
-    .map(([v, l]) => `<li class="stat glass" data-reveal><span class="stat__value">${esc(v)}</span><span class="stat__label">${esc(l)}</span></li>`)
-    .join('');
-
   // the treatment: steps, prices per location, the toolkit
   document.getElementById('treatment-steps').innerHTML = t('treatments.steps')
     .map(([h, p], i) => `<li class="step glass" data-reveal><span class="step__n">0${i + 1}</span><h3 class="step__title">${esc(h)}</h3><p class="step__text">${esc(p)}</p></li>`)
@@ -29,7 +24,7 @@ export function renderSections() {
       <article class="price glass" data-reveal>
         <p class="price__place">${icon('pin')}${esc(t(`locations.${loc.id}.name`))}</p>
         <p class="price__label">${esc(t('treatments.priceLabel'))}</p>
-        <p class="price__value">${esc(eur(loc.price))}${hufLine(loc.price)}</p>
+        <p class="price__value">${esc(eur(loc.price))}</p>
         <a class="btn btn--crimson btn--sm" href="${esc(href)}" target="_blank" rel="noopener">${icon('whatsapp')}${esc(t('treatments.book', { where }))}</a>
       </article>`;
   }).join('');
@@ -46,7 +41,7 @@ export function renderSections() {
     .join('');
 
   // training
-  document.getElementById('training-points').innerHTML = t('training.points').map((p) => `<li>${icon('check')}<span>${esc(p)}</span></li>`).join('');
+  document.getElementById('training-points').innerHTML = t('training.points').map(([what, how]) => `<li>${icon('check')}<span><strong>${esc(what)}:</strong> ${esc(how)}</span></li>`).join('');
   document.querySelector('[data-wa-training]').href = waLink(CONTACT.whatsapp, t('training.waText'));
 
   // contact topics
@@ -72,9 +67,6 @@ export function renderSections() {
 
   wireLinks();
 }
-
-// the forint price beneath the euros, in Hungarian only, nearly as large
-const hufLine = (price) => (huf(price) ? `<span class="price__huf"><small>${esc(t('treatments.inForints'))}</small>${esc(huf(price))}</span>` : '');
 
 function updateTopic() {
   document.getElementById('topic-wa').href = waLink(CONTACT.whatsapp, t(`contact.topics.${topic}.wa`));

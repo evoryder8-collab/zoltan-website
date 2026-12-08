@@ -1,11 +1,9 @@
-// Tiny i18n: every visible string lives in hu.js / en.js. Elements opt in with
+// Tiny i18n: every visible string lives in a dictionary (en.js). Elements opt in with
 //   data-i18n="key"                    → textContent
 //   data-i18n-html="key"               → innerHTML (trusted dictionary markup only)
 //   data-i18n-attr="aria-label:key;alt:key2"
-import { LANGS } from '../lib/lang.js';
-
 const STORE = 'zoltan.lang';
-let dicts = { en: {}, hu: {} };
+let dicts = { en: {} };
 let current = 'en';
 
 export function registerDictionaries(d) {
@@ -47,7 +45,7 @@ export function applyI18n(root = document) {
 }
 
 export function setLang(lang, { persist = true } = {}) {
-  current = LANGS.includes(lang) ? lang : 'en';
+  current = dicts[lang] ? lang : 'en';
   if (persist) {
     try {
       localStorage.setItem(STORE, current);
@@ -57,9 +55,10 @@ export function setLang(lang, { persist = true } = {}) {
   document.documentElement.lang = current;
   document.title = t('meta.title');
   document.querySelector('meta[name="description"]')?.setAttribute('content', t('meta.description'));
-  document.querySelector('meta[property="og:locale"]')?.setAttribute('content', current === 'hu' ? 'hu_HU' : 'en_GB');
+  // the address names the language only when there is a choice of them
   const url = new URL(location.href);
-  url.searchParams.set('lang', current);
+  if (Object.keys(dicts).length > 1) url.searchParams.set('lang', current);
+  else url.searchParams.delete('lang');
   history.replaceState(history.state, '', url);
   applyI18n();
   dispatchEvent(new CustomEvent('langchange', { detail: { lang: current } }));

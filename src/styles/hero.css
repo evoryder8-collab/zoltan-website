@@ -69,13 +69,17 @@
   display: grid;
   place-items: end center;
 }
+/* The halo, aura and laurel are centred with margins (half their width, which
+   is also their height), never with translate: GSAP animates all three, and a
+   script that runs before this stylesheet arrives would record "no translate"
+   for good and leave them half their size down and to the right. */
 .hero__halo {
   position: absolute;
   left: 50%;
   top: 44%;
   width: 125%;
   aspect-ratio: 1;
-  translate: -50% -50%;
+  margin: -62.5% 0 0 -62.5%;
   background: radial-gradient(circle, rgba(227, 37, 63, 0.34), rgba(195, 18, 47, 0.12) 42%, transparent 66%);
   pointer-events: none;
 }
@@ -86,7 +90,7 @@
   top: 38%;
   width: min(108%, 660px);
   aspect-ratio: 1;
-  translate: -50% -50%;
+  margin: max(-54%, -330px) 0 0 max(-54%, -330px);
   pointer-events: none;
 }
 .hero__aura canvas {
@@ -100,7 +104,7 @@
   top: 38%;
   width: min(128%, 760px);
   aspect-ratio: 1;
-  translate: -50% -50%;
+  margin: max(-64%, -380px) 0 0 max(-64%, -380px);
 }
 .hero__laurel canvas {
   width: 100% !important;
@@ -200,5 +204,10 @@
   }
   .hero__scroll {
     display: none;
+  }
+}
+@media (max-width: 720px) {
+  .hero {
+    padding-bottom: 44px;
   }
 }

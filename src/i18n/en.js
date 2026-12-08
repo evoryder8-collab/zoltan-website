@@ -278,7 +278,7 @@ export default {
     rights: `© ${new Date().getFullYear()} Kódor Zoltán e.v. · Z-Wellness. All rights reserved.`,
     disclaimer: 'Treatments are not a medical service and do not replace medical examination, diagnosis or treatment. For health complaints, please consult a doctor.',
     top: 'Back to top',
-    credit: 'Website built by Barbu Media',
+    credit: 'Website built by ICONSTANTINE',
   },
   orbs: {
     label: 'Follow Zoltan',

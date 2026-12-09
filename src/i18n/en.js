@@ -302,10 +302,11 @@ export default {
   },
   bio: {
     title: 'Zoltan Kodor · Contact & links',
-    description: 'Book Zoltan Kodor, two-time overall massage champion, in Budapest. WhatsApp, phone, email and socials in one place.',
+    description: 'Book Zoltan Kodor, international award-winning massage therapist, in Budapest. WhatsApp, phone, email and socials in one place.',
     website: 'Website',
     home: 'Zoltan Kodor · Website',
-    arrival: 'Two-time overall champion',
+    // \u2060 keeps Award-Winning whole where the line folds in two on a phone
+    arrival: 'International Award-\u2060Winning Massage Therapist',
     welcome: 'Lovely to see you here.',
     role: 'Massage therapist · Budapest',
     book: 'Book your treatment',

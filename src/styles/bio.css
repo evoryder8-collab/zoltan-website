@@ -105,13 +105,20 @@
 .arrival__line {
   position: absolute;
   top: calc(50% + 112px);
+  left: 0;
+  right: 0;
   margin: 0;
+  /* the extra on the left evens out the tracking after each line's last letter */
+  padding: 0 24px 0 calc(24px + 0.32em);
   color: #f0d49a;
-  font-size: 0.72rem;
+  /* its longer row measures 24.9em: it stays whole down to 320px-wide phones */
+  font-size: clamp(0.62rem, (100vw - 48px) / 25.5, 0.72rem);
   font-weight: 800;
+  line-height: 1.6;
   letter-spacing: 0.32em;
-  text-indent: 0.32em;
+  text-align: center;
   text-transform: uppercase;
+  text-wrap: balance;
   opacity: 0;
   transform: translateY(8px);
   transition: opacity 0.6s, transform 0.8s var(--ease);
@@ -141,6 +148,14 @@
   opacity: 1;
   transform: translateY(-130px);
   transition-delay: 0.45s;
+}
+/* narrower than 533px the line folds in two: both move up a line further,
+   so "Sound on?" keeps its distance */
+@media (max-width: 540px) {
+  .arrival.is-asking .arrival__mark,
+  .arrival.is-asking .arrival__line {
+    transform: translateY(-148px);
+  }
 }
 .arrival.is-open {
   pointer-events: none;

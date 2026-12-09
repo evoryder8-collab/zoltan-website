@@ -214,7 +214,7 @@ export default {
     title: 'Learning from the best.',
     name: 'Len Liang',
     role: 'IMA Overall World Champion · 2025',
-    videoAria: 'Zoltan Kodor with Len Liang, IMA Overall World Champion 2025',
+    photoAlt: 'Zoltan Kodor and Len Liang hold the certificate Zoltan earned at Len Liang’s masterclass, NEWMA Euro Massage Championship 2026 in Paris',
   },
   globe: {
     label: 'Interactive globe of Zoltan’s championship journeys',

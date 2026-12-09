@@ -135,28 +135,46 @@
   border-bottom: 1px solid rgba(255, 59, 78, 0.55);
 }
 
-/* professional development: the film, its caption centred beneath */
-.verdict.mentor {
-  grid-template-columns: minmax(0, 340px);
-  justify-content: center;
-  gap: 1.1rem;
-  max-width: 420px;
-  margin-inline: auto;
-}
-.mentor .verdict__who {
-  justify-items: center;
-  padding-bottom: 0.4rem;
-  text-align: center;
-}
-.mentor .verdict__who strong {
-  justify-self: center;
-}
 .verdict__who span {
   color: var(--pearl-faint);
   font-size: 0.72rem;
   font-weight: 750;
   letter-spacing: 0.18em;
   text-transform: uppercase;
+}
+
+/* professional development: the heading beside one photo, framed like the
+   moments above, its caption beneath */
+.develop__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  gap: clamp(2rem, 6vw, 6rem);
+  align-items: center;
+}
+.develop__grid .section-head {
+  margin-bottom: 0;
+}
+.develop__figure {
+  width: 100%;
+  max-width: 360px;
+  justify-self: center;
+}
+.develop__figure .verdict__who {
+  margin-top: 1.1rem;
+}
+/* under a photo the role keeps its size, where the verdict's narrow column shrinks it */
+.develop__figure .verdict__who span {
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+}
+@media (max-width: 900px) {
+  .develop__grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(2.5rem, 5vw, 4.2rem);
+  }
+  .develop__figure {
+    max-width: 420px;
+  }
 }
 
 /* the Bulgarian invitation */
@@ -308,9 +326,6 @@
   }
   .verdict__who a {
     font-size: 1.05rem;
-  }
-  .verdict.mentor {
-    grid-template-columns: minmax(0, 1fr);
   }
   .verdict__who span {
     font-size: 0.58rem;

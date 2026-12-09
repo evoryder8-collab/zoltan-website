@@ -4,8 +4,6 @@
 // the intro; the button mutes it, and so does switching the page's sound
 // off later. The soundtrack steps back while it speaks. Browsers only let a video speak unprompted after a tap has
 // played it, so the visitor's taps on the page unlock it on the way down.
-// Professional Development, the next section, shows Len Liang's clip the
-// same way, kept quiet: the soundtrack carries on under it.
 import { t } from '../i18n/index.js';
 import { whileNear } from '../lib/lazy.js';
 import { sound } from '../lib/audio.js';
@@ -50,24 +48,7 @@ function whileSeen(video, enter, leave) {
   return () => seen;
 }
 
-// Len Liang's clip: a quiet loop while it's on screen. Its section is hidden
-// in index.html until the clip is in public/media.
-function initMentor({ reduced }) {
-  const video = document.querySelector('#development:not([hidden]) .verdict__video');
-  if (!video) return;
-  video.poster = `${BASE}media/len-liang-poster.jpg`;
-  if (reduced) {
-    video.controls = true;
-    lazySrc(video, 'len-liang-720.mp4');
-    return;
-  }
-  const play = () => seen() && video.play().catch(() => {});
-  const seen = whileSeen(video, play, () => video.pause());
-  lazySrc(video, 'len-liang-720.mp4', play);
-}
-
 export function initHonours({ reduced }) {
-  initMentor({ reduced });
   const film = document.querySelector('#recognition .verdict__film');
   const video = film.querySelector('.verdict__video');
   const btn = film.querySelector('.verdict__sound');

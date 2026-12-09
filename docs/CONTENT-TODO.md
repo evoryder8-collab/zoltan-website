@@ -9,7 +9,6 @@ Wording lives in `src/i18n/en.js`. Facts live in `src/config.js`.
 - [ ] Opening hours: the site says "By appointment". Replace `contact.hoursValue` if Zoltan has fixed hours.
 - [ ] Training: the copy describes his approach (Clinical Precision • Aesthetic Flow). Add formats, dates or prices to `training` if he offers specific courses.
 - [ ] Budapest: is "XVI. kerület – Sashalom" all that should be public, or is there a street address?
-- [ ] Professional Development: the section is built and hidden (`hidden` on `#development` in `index.html`) until Len Liang's clip arrives. Add `public/media/len-liang-720.mp4` and `len-liang-poster.jpg`, remove `hidden`, and fit the card to the clip's shape.
 - [ ] Gallery: Zoltan will send photos to swap in for some of the current ones.
 
 ## Confirmed and on the site

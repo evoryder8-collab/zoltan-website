@@ -192,7 +192,7 @@
     /* the nav, then about a tenth of the portrait's height clear above his
        head and the laurel */
     padding-top: calc(88px + min(5.8svh, 56px));
-    padding-bottom: 80px;
+    padding-bottom: 44px;
     gap: 0;
   }
   .hero__stage {
@@ -204,10 +204,5 @@
   }
   .hero__scroll {
     display: none;
-  }
-}
-@media (max-width: 720px) {
-  .hero {
-    padding-bottom: 44px;
   }
 }

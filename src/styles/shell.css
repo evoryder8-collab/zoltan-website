@@ -571,15 +571,10 @@
 .footer {
   position: relative;
   overflow: hidden;
-  padding: clamp(4rem, 9vw, 7rem) var(--gutter) 3rem;
+  padding: clamp(2.5rem, 5vw, 4rem) var(--gutter) 3rem;
   text-align: center;
   border-top: 1px solid var(--line);
   background: linear-gradient(180deg, transparent, rgba(11, 6, 7, 0.85) 40%);
-}
-@media (max-width: 720px) {
-  .footer {
-    padding-top: 2.5rem;
-  }
 }
 .footer__mark {
   font: 400 clamp(3.2rem, 12.5vw, 13rem) / 0.95 var(--serif);

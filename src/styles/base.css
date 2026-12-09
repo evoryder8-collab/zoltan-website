@@ -16,6 +16,9 @@
   --r-sm: 14px;
   --wrap: 1240px;
   --gutter: clamp(16px, 4vw, 44px);
+  /* above and below every section: two of them meet 166px apart on a 1280px
+     laptop (it was 307) and 96px apart on phones */
+  --section-pad: clamp(3rem, 6.5vw, 5.75rem);
   --ease: cubic-bezier(0.2, 0.75, 0.1, 1);
   --spring: cubic-bezier(0.34, 1.5, 0.64, 1);
   --leaf: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 20'%3E%3Cpath d='M1 10h12' stroke='%23000' stroke-width='1.6' stroke-linecap='round'/%3E%3Cpath d='M11 10Q24 1 43 10Q24 19 11 10Z'/%3E%3C/svg%3E");
@@ -133,16 +136,10 @@ button {
   width: min(var(--wrap), 100% - 2 * var(--gutter));
   margin-inline: auto;
 }
+/* the hero and the footer close up to match, in hero.css and shell.css */
 .section {
   position: relative;
-  padding-block: clamp(5.5rem, 12vw, 10.5rem);
-}
-/* phones: the sections sit closer, 96px between them where it was 176 (the
-   hero and the footer close up to match, in hero.css and shell.css) */
-@media (max-width: 720px) {
-  .section {
-    padding-block: 3rem;
-  }
+  padding-block: var(--section-pad);
 }
 .section-head {
   max-width: 780px;

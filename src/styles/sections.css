@@ -57,6 +57,10 @@
   line-height: 1.8;
   max-width: 58ch;
 }
+/* the last one ends the section: no margin of its own under it */
+.about__text p:last-child {
+  margin-bottom: 0;
+}
 @media (max-width: 900px) {
   .about__grid {
     grid-template-columns: 1fr;
@@ -356,11 +360,19 @@
   width: 16px;
   height: 16px;
 }
-/* phones: the film below brings its own headroom (its copy clears the nav),
-   so the cards end flush and the two sections sit as close as the others */
-@media (max-width: 720px) {
+/* The film below brings its own headroom, so the cards and the film sit as
+   close as any two sections. Phones: its copy clears the nav, the cards end
+   flush. */
+@media (max-width: 759px) {
   .champs {
     padding-bottom: 0;
+  }
+}
+/* Wider: its frame floats mid-screen, 74svh tall and 680px at most (film.js),
+   and the cards add only what that leaves of a section gap. */
+@media (min-width: 760px) {
+  .champs {
+    padding-bottom: max(0px, 2 * var(--section-pad) - (100svh - min(74svh, 680px)) / 2);
   }
 }
 /* the results under the globe: two across where there's room */

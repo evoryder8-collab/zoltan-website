@@ -1,7 +1,7 @@
 // English, the site's only language. Text in [brackets] is a placeholder; see docs/CONTENT-TODO.md.
 export default {
   meta: {
-    title: 'Zoltan Kodor · Two-time overall massage champion · Budapest',
+    title: 'Zoltan Kodor · International Award-Winning Massage Therapist',
     description:
       'Zoltan Kodor, Overall Winner in Slovakia and at the Australian Massage Championship 2026. One personalised massage treatment in Budapest. Book by phone or WhatsApp.',
   },
@@ -343,7 +343,7 @@ export default {
     copy: 'Copy',
     copied: 'Copied',
     linkCopied: 'Link copied',
-    shareText: 'Zoltan Kodor · two-time overall massage champion',
+    shareText: 'Zoltan Kodor · International Award-Winning Massage Therapist',
     farewell: 'I look forward to welcoming you.',
     footerNote: 'By appointment · Budapest',
   },

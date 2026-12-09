@@ -7,11 +7,12 @@ export const CONTACT = {
   phone: '+36 30 416 2043',
   whatsapp: '+36 30 416 2043', // assumed to be the same number as the phone
   email: 'zwellness18@gmail.com',
+  // in the order they're shown, everywhere; empty ones are hidden
   socials: {
-    instagram: 'https://www.instagram.com/zwellness18/', // empty ones are hidden
+    instagram: 'https://www.instagram.com/zwellness18/',
     facebook: 'https://www.facebook.com/zwellness18',
-    tiktok: 'https://www.tiktok.com/@zwellness18',
     youtube: 'https://www.youtube.com/@zwellness18',
+    tiktok: 'https://www.tiktok.com/@zwellness18',
   },
 };
 

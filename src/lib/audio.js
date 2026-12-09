@@ -12,13 +12,12 @@ import swooshUrl from '../media/sfx/swoosh.mp3?url';
 import whooshUrl from '../media/sfx/whoosh.mp3?url';
 import silkUrl from '../media/sfx/silk.mp3?url';
 import swellUrl from '../media/sfx/swell.mp3?url';
-import sparkleUrl from '../media/sfx/sparkle.mp3?url';
 
 const STORE = 'zoltan.sound';
 const AT = 'zoltan.track';
 const LEVEL = 0.36; // the soundtrack under everything
 const DUCKED = 0.022; // while a film speaks
-const SFX = { tap: tapUrl, tick: tickUrl, bell: bellUrl, swoosh: swooshUrl, whoosh: whooshUrl, silk: silkUrl, swell: swellUrl, sparkle: sparkleUrl };
+const SFX = { tap: tapUrl, tick: tickUrl, bell: bellUrl, swoosh: swooshUrl, whoosh: whooshUrl, silk: silkUrl, swell: swellUrl };
 // the glockenspiel bar in bell.mp3 rings at C7 (a touch sharp); the bell is
 // pitched from it to D, the soundtrack's key
 const BELL = 96.16;
@@ -207,12 +206,6 @@ class Sound {
   lift() {
     if (!this.ready()) return;
     this.play('swoosh', { gain: 0.13, rate: 0.72, when: 0.2, lp: 3200, wet: 0.22 });
-  }
-
-  /** The ticket's glint: a sparkle. */
-  sparkle() {
-    if (!this.ready()) return;
-    this.play('sparkle', { gain: 0.14, when: 0.08, wet: 0.25 });
   }
 
   /** The opening: a cinematic swell as the portal opens, and a deep whoosh as

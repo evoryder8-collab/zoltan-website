@@ -52,6 +52,8 @@ FEATURES = {
     'award-lifted': ('6d1f7768-image.jpg', (640, 1066)),
     'award-judges': ('c7678451-image.jpg', (640, 1066)),
     'award-bmc': ('58e6ae73-image.jpg', (900, 1600)),
+    # kept with Zoltan's other originals: an absolute path is taken as it is
+    'announce-hungary': (os.path.join(HOME, 'Zoltan extra content/hungarian-championship-announcement.jpg'), (900, 1600)),
 }
 
 

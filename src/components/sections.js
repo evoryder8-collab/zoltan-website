@@ -37,7 +37,7 @@ export function renderSections() {
     <p class="policy__goodwill">${esc(t('terms.summary.goodwill'))}</p>
     <button type="button" class="policy__more" data-terms>${esc(t('terms.summary.more'))}${icon('go')}</button>`;
   document.getElementById('toolkit').innerHTML = t('treatments.methods')
-    .map(([name, detail], i) => `<li class="tool"><span class="tool__n">${String(i + 1).padStart(2, '0')}</span><span class="tool__name">${esc(name)}</span>${detail ? `<span class="tool__detail">${esc(detail)}</span>` : ''}</li>`)
+    .map((name, i) => `<li class="tool"><span class="tool__n">${String(i + 1).padStart(2, '0')}</span><span class="tool__name">${esc(name)}</span></li>`)
     .join('');
 
   // training

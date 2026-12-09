@@ -4,7 +4,6 @@
 // the intro; the button mutes it, and so does switching the page's sound
 // off later. The soundtrack steps back while it speaks. Browsers only let a video speak unprompted after a tap has
 // played it, so the visitor's taps on the page unlock it on the way down.
-// Below it, the Bulgarian ticket celebrates each time it comes into view.
 // Professional Development, the next section, shows Len Liang's clip the
 // same way, kept quiet: the soundtrack carries on under it.
 import { t } from '../i18n/index.js';
@@ -13,15 +12,18 @@ import { sound } from '../lib/audio.js';
 import { buzz } from '../lib/tilt.js';
 
 const BASE = import.meta.env.BASE_URL;
+const FILM = 'verdict-540.mp4'; // encoded at the size it's shown, a keyframe every second
 
-// a film's file is fetched when it's close; on phones let go again when it's far away
-function lazySrc(video, file) {
+// a film's file is fetched when it's close (`ready` says it's there); on
+// phones let go again when it's far away
+function lazySrc(video, file, ready) {
   whileNear(video, {
     near: '800px',
     far: matchMedia('(pointer: coarse)').matches ? '2400px' : null,
     mount: () => {
       video.src = `${BASE}media/${file}`;
       video.preload = 'auto';
+      ready?.();
     },
     unmount: () => {
       video.pause();
@@ -31,15 +33,37 @@ function lazySrc(video, file) {
   });
 }
 
+// A film starts once nearly half of it is on screen and carries on until it
+// has left entirely: a paused frame is never left standing in view. Returns
+// a getter for whether it's on.
+function whileSeen(video, enter, leave) {
+  let seen = false;
+  new IntersectionObserver(
+    ([e]) => {
+      const now = e.isIntersecting && (seen || e.intersectionRatio >= 0.45);
+      if (now === seen) return;
+      seen = now;
+      (seen ? enter : leave)();
+    },
+    { threshold: [0, 0.45] },
+  ).observe(video);
+  return () => seen;
+}
+
 // Len Liang's clip: a quiet loop while it's on screen. Its section is hidden
 // in index.html until the clip is in public/media.
 function initMentor({ reduced }) {
   const video = document.querySelector('#development:not([hidden]) .verdict__video');
   if (!video) return;
   video.poster = `${BASE}media/len-liang-poster.jpg`;
-  lazySrc(video, 'len-liang-720.mp4');
-  if (reduced) video.controls = true;
-  else new IntersectionObserver(([e]) => (e.isIntersecting ? video.play().catch(() => {}) : video.pause()), { threshold: 0.45 }).observe(video);
+  if (reduced) {
+    video.controls = true;
+    lazySrc(video, 'len-liang-720.mp4');
+    return;
+  }
+  const play = () => seen() && video.play().catch(() => {});
+  const seen = whileSeen(video, play, () => video.pause());
+  lazySrc(video, 'len-liang-720.mp4', play);
 }
 
 export function initHonours({ reduced }) {
@@ -57,14 +81,12 @@ export function initHonours({ reduced }) {
   };
   addEventListener('langchange', sync);
 
-  lazySrc(video, 'verdict-720.mp4');
-
   if (reduced) {
     video.controls = true;
+    lazySrc(video, FILM);
     sync();
     return;
   }
-  celebrateTicket();
 
   let inView = false;
   let chosen = null; // the visitor's own call: this button, or the page's sound switched off
@@ -104,17 +126,33 @@ export function initHonours({ reduced }) {
     quiet();
   });
 
-  new IntersectionObserver(
-    ([e]) => {
-      inView = e.isIntersecting;
-      if (!inView) video.pause();
-      else if (wants()) speak();
-      else quiet();
+  // on screen with its file there: out loud if it may, quietly if not
+  const arrive = () => {
+    if (!inView || !video.getAttribute('src')) return;
+    if (wants()) speak();
+    else quiet();
+  };
+  whileSeen(
+    video,
+    () => {
+      inView = true;
+      arrive();
     },
-    { threshold: 0.45 },
-  ).observe(video);
+    () => {
+      inView = false;
+      video.pause();
+    },
+  );
+  lazySrc(video, FILM, arrive);
   video.addEventListener('play', sync);
   video.addEventListener('pause', sync);
+  // paused by the phone, not by us, while it's on screen (a call, another
+  // app, the screen locking): it carries on as it was, quietly if it must
+  const revive = () => {
+    if (inView && video.paused && !video.ended && !document.hidden && video.getAttribute('src')) video.play().catch(quiet);
+  };
+  video.addEventListener('pause', () => setTimeout(revive, 400));
+  document.addEventListener('visibilitychange', revive);
 
   // the page's sound switched: the verdict follows it, the switch's tap
   // letting it speak at once if it's on screen
@@ -165,38 +203,4 @@ export function initHonours({ reduced }) {
   btn.addEventListener('click', toggle);
   video.addEventListener('click', toggle);
   sync();
-}
-
-// The ticket gives a small shake and a glint once it's fully in view,
-// after its card has settled; it does it again whenever the visitor leaves
-// and comes back (a refresh included).
-function celebrateTicket() {
-  const ticket = document.querySelector('.ticket');
-  const card = ticket.closest('[data-reveal]');
-  let armed = true;
-  let timer = 0;
-  let last = -Infinity;
-  const go = () => {
-    // the card fades in on its own; let it land first
-    if (!card.classList.contains('is-revealed')) {
-      timer = setTimeout(go, 200);
-      return;
-    }
-    armed = false;
-    last = performance.now();
-    ticket.classList.remove('is-won');
-    void ticket.offsetWidth; // restart the shake
-    ticket.classList.add('is-won');
-    if (!sound.speaking.size) sound.sparkle();
-  };
-  ticket.addEventListener('animationend', (e) => e.animationName === 'ticket-won' && ticket.classList.remove('is-won'));
-  new IntersectionObserver(
-    ([e]) => {
-      clearTimeout(timer);
-      if (!e.isIntersecting) armed = true;
-      // not again while scrolling back and forth across its edge
-      else if (armed && e.intersectionRatio >= 0.9 && performance.now() - last > 4000) timer = setTimeout(go, 350);
-    },
-    { threshold: [0, 0.9] },
-  ).observe(ticket);
 }

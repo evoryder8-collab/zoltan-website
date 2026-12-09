@@ -304,8 +304,9 @@
   text-decoration: none;
 }
 .nav__mark {
-  width: 37px;
-  height: 37px;
+  width: 46px;
+  height: 46px;
+  margin-block: -3px; /* taller than the buttons beside it: the pill keeps its height */
   color: var(--ember);
   overflow: visible;
 }

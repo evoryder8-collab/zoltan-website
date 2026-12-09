@@ -6,23 +6,18 @@ import { CONTACT } from '../config.js';
 import { t } from '../i18n/index.js';
 import { icon } from '../lib/icons.js';
 
-const HREFS = {
-  instagram: () => CONTACT.socials.instagram,
-  facebook: () => CONTACT.socials.facebook,
-  youtube: () => CONTACT.socials.youtube,
-  tiktok: () => CONTACT.socials.tiktok,
-};
+const HREFS = CONTACT.socials;
 
-/** Fills a container with icons, in `HREFS` order. Labels and links follow the language. */
+/** Fills a container with icons, in the config's order. Labels and links follow the language. */
 function renderOrbs(container) {
   container.innerHTML = Object.keys(HREFS)
-    .filter((id) => HREFS[id]())
+    .filter((id) => HREFS[id])
     .map((id) => `<a class="orb orb--${id}" data-orb="${id}" target="_blank" rel="noopener">${icon(id)}<span class="orb__tip" aria-hidden="true"></span></a>`)
     .join('');
   const label = () => {
     container.querySelectorAll('[data-orb]').forEach((a) => {
       const id = a.dataset.orb;
-      a.href = HREFS[id]();
+      a.href = HREFS[id];
       a.setAttribute('aria-label', t(`orbs.${id}`));
       a.querySelector('.orb__tip').textContent = t(`orbs.${id}`);
     });

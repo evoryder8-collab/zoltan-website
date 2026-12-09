@@ -62,9 +62,9 @@ const CARDS = {
   ],
   'links-follow': [
     { id: 'instagram', href: () => CONTACT.socials.instagram, away: true, art: 'g-overall-lifted-800.webp', fx: 62 },
-    { id: 'tiktok', href: () => CONTACT.socials.tiktok, away: true, art: 'g-freestyle-award-800.webp', fx: 50 },
-    { id: 'youtube', href: () => CONTACT.socials.youtube, away: true, art: '../media/film-cover-continents.jpg', fx: 50 },
     { id: 'facebook', href: () => CONTACT.socials.facebook, away: true, art: 'g-medal-flag-800.webp', fx: 57 },
+    { id: 'youtube', href: () => CONTACT.socials.youtube, away: true, art: '../media/film-cover-continents.jpg', fx: 50 },
+    { id: 'tiktok', href: () => CONTACT.socials.tiktok, away: true, art: 'g-freestyle-award-800.webp', fx: 50 },
   ],
   'links-site': [
     { id: 'treatment', tone: 'site', icon: 'spark', href: () => '../#treatments', art: 'g-at-the-table-800.webp', fx: 46 },

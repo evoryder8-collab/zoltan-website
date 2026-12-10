@@ -63,7 +63,7 @@ export function initGallery({ reduced }) {
   let moved = 0;
   let onScreen = false;
   let raf = 0;
-  let nudging = false; // the strip is moving by itself, to show it can be swiped
+  let nudging = false; // the strip is moving by itself, to show it can be swiped: no ripple
 
   const measure = () => {
     S.min = Math.min(0, viewport.clientWidth - track.scrollWidth);
@@ -126,13 +126,16 @@ export function initGallery({ reduced }) {
   const nudge = () => {
     if (touched || reduced || S.target !== 0 || nudges >= 2) return;
     nudges++;
-    nudging = true;
-    S.target = -Math.min(150, viewport.clientWidth * 0.24);
-    kick();
-    setTimeout(() => {
-      if (touched) return;
-      S.target = 0;
+    // each leg is the strip's own until it next rests: on a 120 Hz screen it
+    // rests between the two
+    const lean = (to) => {
+      nudging = true;
+      S.target = to;
       kick();
+    };
+    lean(-Math.min(150, viewport.clientWidth * 0.24));
+    setTimeout(() => {
+      if (!touched) lean(0);
     }, 620);
   };
   const stopHints = () => {

@@ -22,6 +22,12 @@ function frame({ fx = 0.5, fy = 0.32 }) {
   const shift = Math.sign(0.5 - fx) * Math.min(off, room);
   return `--z:${z.toFixed(3)};--sx:${(shift * z * 100).toFixed(2)}%;--fy:${Math.round(fy * 100)}%`;
 }
+// On an upright screen a landscape photo's card is cut to 4:5 (gallery.css),
+// around him: the object-position that puts him in the middle of it.
+function crop({ w, h, fx = 0.5, cx = fx }) {
+  const over = w / h / (0.8 * 1.16); // the photo's width, in boxes
+  return `;--cx:${Math.round(clamp((cx * over - 0.5) / (over - 1), 0, 1) * 100)}%`;
+}
 
 export function initGallery({ reduced }) {
   const viewport = document.getElementById('gallery-viewport');
@@ -32,7 +38,7 @@ export function initGallery({ reduced }) {
 
   track.innerHTML = GALLERY.map(
     (g, i) => `
-    <li class="shot" data-i="${i}" data-cat="${g.cat}" style="--ar:${g.w}/${g.h};${frame(g)}">
+    <li class="shot${g.w > g.h ? ' shot--wide' : ''}" data-i="${i}" data-cat="${g.cat}" style="--ar:${g.w}/${g.h};${frame(g)}${g.w > g.h ? crop(g) : ''}">
       <button type="button" data-open="${i}">
         <img src="${src(g.id, 800)}" srcset="${src(g.id, 800)} 800w, ${src(g.id, 1200)} 1200w, ${src(g.id, 1600)} 1600w" sizes="(max-width: 720px) 70vw, 480px" width="${g.w}" height="${g.h}" alt="" loading="${i < 4 ? 'eager' : 'lazy'}" decoding="async" draggable="false" />
       </button>

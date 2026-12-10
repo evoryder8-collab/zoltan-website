@@ -27,7 +27,7 @@ Every push to `main` runs `.github/workflows/deploy.yml` (tests, build, deploy t
 
 - Words: `src/i18n/en.js`. Text in `[brackets]` shows as a placeholder on the page. The site is English only (Zoltan, 8 Dec 2026); `src/lib/lang.js` says how to add a language back.
 - Phone, WhatsApp, email, socials, studio locations and prices, championship locations: `src/config.js`.
-- Gallery photos: add the source to `GALLERY` in `scripts/build-images.py`, run `npm run images`, add the entry to `src/data/gallery.js` and a caption under `gallery.captions` in `src/i18n/en.js`.
+- Gallery photos: Zoltan's own, in `~/Downloads/Zoltan Website Gallery`, one folder per tab. Change the folder, run `npm run images`, and list the photo in `src/data/gallery.js` (its order there is the order on the page).
 - Share image and home-screen icon: `npm run social` (uses macOS fonts).
 
 ## How it is built

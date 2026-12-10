@@ -9,7 +9,7 @@ Wording lives in `src/i18n/en.js`. Facts live in `src/config.js`.
 - [ ] Opening hours: the site says "By appointment". Replace `contact.hoursValue` if Zoltan has fixed hours.
 - [ ] Training: the copy describes his approach (Clinical Precision • Aesthetic Flow). Add formats, dates or prices to `training` if he offers specific courses.
 - [ ] Budapest: is "XVI. kerület – Sashalom" all that should be public, or is there a street address?
-- [ ] Gallery: Zoltan will send photos to swap in for some of the current ones.
+- [x] Gallery: Zoltan's own selection, one folder per tab (11 Dec 2026).
 
 ## Confirmed and on the site
 

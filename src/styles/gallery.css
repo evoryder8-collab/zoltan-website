@@ -95,6 +95,16 @@
   transition: filter 0.6s var(--ease);
   pointer-events: none;
 }
+/* on an upright screen a landscape card would be wider than the screen */
+@media (max-width: 1000px) and (orientation: portrait) {
+  .shot--wide {
+    aspect-ratio: 4 / 5;
+  }
+  .shot--wide img {
+    object-position: var(--cx) var(--fy);
+    transform: translateX(var(--px, 0px)) scale(1.02);
+  }
+}
 .shot:hover img {
   filter: brightness(1.06) saturate(1.05);
 }

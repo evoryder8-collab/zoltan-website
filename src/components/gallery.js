@@ -63,6 +63,7 @@ export function initGallery({ reduced }) {
   let moved = 0;
   let onScreen = false;
   let raf = 0;
+  let nudging = false; // the strip is moving by itself, to show it can be swiped
 
   const measure = () => {
     S.min = Math.min(0, viewport.clientWidth - track.scrollWidth);
@@ -99,12 +100,15 @@ export function initGallery({ reduced }) {
       for (const [li, r] of rects) setVar(li, '--px', `${((r.left + r.width / 2 - mid) * -0.06).toFixed(1)}px`);
     }
     if (rippleFilter) {
-      const a = Math.abs(S.v);
+      // the ripple answers the reader's own hand: on the strip's own nudge it
+      // read as a glitch, and filtering the whole strip stalled a page mid-scroll
+      const a = nudging ? 0 : Math.abs(S.v);
       rippleFilter.setAttribute('scale', a > 2 ? Math.min(26, a * 1.4).toFixed(1) : '0');
       track.style.filter = a > 2 ? 'url(#gallery-ripple)' : '';
     }
     progress.style.setProperty('--p', S.min ? (0.12 + 0.88 * (S.x / S.min)).toFixed(3) : 1);
     if (dragging || Math.abs(S.target - S.x) > 0.3) raf = requestAnimationFrame(render);
+    else nudging = false; // at rest
   };
   const kick = () => {
     if (!raf) raf = requestAnimationFrame(render);
@@ -122,6 +126,7 @@ export function initGallery({ reduced }) {
   const nudge = () => {
     if (touched || reduced || S.target !== 0 || nudges >= 2) return;
     nudges++;
+    nudging = true;
     S.target = -Math.min(150, viewport.clientWidth * 0.24);
     kick();
     setTimeout(() => {

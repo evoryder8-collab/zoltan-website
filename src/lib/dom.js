@@ -36,22 +36,35 @@ export function markPlaceholders(root = document.body) {
   }
 }
 
-/** Fades [data-reveal] elements in as they scroll into view, staggered per parent. */
-export function initReveals({ reduced }) {
+/** How much of a block must be past the entrance line before it floats in: a
+ *  third of it, or (a tall card) 18% of the screen. */
+export const revealNeed = (height, screen) => Math.min(height * 0.35, screen * 0.18);
+
+/**
+ * Fades [data-reveal] elements in as they scroll into view, staggered per parent.
+ * `need(height, screen)` is how much of a block must be past the line (8% above
+ * the bottom of the screen) first; the link page passes () => 0, so a card that
+ * peeks in at the fold of its first screen shows at once.
+ */
+export function initReveals({ reduced, need = revealNeed }) {
   const els = [...document.querySelectorAll('[data-reveal]')];
   if (reduced) {
     els.forEach((el) => el.classList.add('is-revealed'));
     return { observe() {} };
   }
+  // Started at its first sliver, a tall card had finished arriving, unseen,
+  // under the card still being read: it starts once there is enough of it to see.
   const io = new IntersectionObserver(
     (entries) => {
       for (const e of entries) {
         if (!e.isIntersecting) continue;
+        if (e.intersectionRect.height < need(e.boundingClientRect.height, e.rootBounds?.height ?? innerHeight)) continue;
         e.target.classList.add('is-revealed');
         io.unobserve(e.target);
       }
     },
-    { rootMargin: '0px 0px -8% 0px' },
+    // told at every twentieth of the block that crosses the line
+    { rootMargin: '0px 0px -8% 0px', threshold: Array.from({ length: 21 }, (_, i) => i / 20) },
   );
   const observe = (list) => {
     const byParent = new Map();

@@ -95,7 +95,13 @@
   height: 1px;
   background: linear-gradient(90deg, transparent, rgba(255, 59, 78, 0.6), transparent);
 }
+/* the number and its title on one row, the description under both */
 .step {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  align-content: start;
+  gap: 1rem 0.9rem;
   padding: 1.6rem 1.6rem 1.7rem;
   border-radius: var(--r-md);
 }
@@ -104,17 +110,17 @@
   place-items: center;
   width: 44px;
   height: 44px;
-  margin-bottom: 1.2rem;
   border-radius: 50%;
   background: linear-gradient(160deg, #e6283f, #8a0a21);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 0 24px -4px rgba(255, 59, 78, 0.7);
   font: italic 400 1.1rem/1 var(--serif);
 }
 .step__title {
-  margin: 0 0 0.5rem;
+  margin: 0;
   font: 400 clamp(1.5rem, 2.2vw, 1.9rem) / 1.1 var(--serif);
 }
 .step__text {
+  grid-column: 1 / -1;
   margin: 0;
   color: var(--pearl-dim);
   line-height: 1.65;
@@ -344,8 +350,12 @@
   .steps::before {
     display: none;
   }
+  /* stacked, the three keep one height */
+  .steps {
+    grid-auto-rows: 1fr;
+  }
   .step__text {
-    text-wrap: balance; /* no two words left alone on a last line */
+    text-wrap: pretty; /* lines run the card's width; no word left alone on the last */
   }
 }
 @media (max-width: 520px) {
@@ -388,7 +398,6 @@
   position: relative;
   padding: 2rem 1.8rem 1.7rem;
   border-radius: var(--r-md);
-  transition: transform 0.6s var(--spring);
 }
 .event::after {
   content: '';

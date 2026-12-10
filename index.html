@@ -235,7 +235,7 @@
       </section>
 
       <!-- Recognition: moments, the judge's verdict, the Bulgarian invitation,
-           the Hungarian championship announced -->
+           the Hungarian championship announced, the masterclass with Len Liang -->
       <section class="section honours" id="recognition" aria-labelledby="honours-title">
         <div class="wrap">
           <header class="section-head">
@@ -295,20 +295,19 @@
               <p class="invite__body" data-i18n="honours.announceBody"></p>
             </div>
           </article>
-        </div>
-      </section>
 
-      <!-- Professional development: learning from the best, with Len Liang -->
-      <section class="section develop" id="development" aria-labelledby="develop-title">
-        <div class="wrap develop__grid">
-          <header class="section-head">
-            <p class="kicker" data-reveal><span class="leaf" aria-hidden="true"></span><span data-i18n="develop.kicker"></span></p>
-            <h2 class="section-title" id="develop-title" data-i18n="develop.title" data-reveal></h2>
-          </header>
-          <figure class="moment develop__figure" data-reveal>
-            <div class="moment__photo"><img src="./img/len-liang-640.webp" srcset="./img/len-liang-640.webp 640w, ./img/len-liang-1066.webp 1066w" sizes="(max-width: 900px) min(92vw, 420px), 360px" width="1333" height="2000" alt="" data-i18n-attr="alt:develop.photoAlt" loading="lazy" /></div>
-            <figcaption class="verdict__who"><strong data-i18n="develop.name"></strong><span data-i18n="develop.role"></span></figcaption>
-          </figure>
+          <!-- professional development: photo left, text right, on phones too -->
+          <article class="invite develop glass" id="development" aria-labelledby="develop-title" data-reveal>
+            <figure class="invite__photo">
+              <img src="./img/len-liang-900.webp" srcset="./img/len-liang-900.webp 900w, ./img/len-liang-1600.webp 1600w" sizes="(max-width: 760px) 42vw, 560px" width="1600" height="1280" alt="" data-i18n-attr="alt:develop.photoAlt" loading="lazy" />
+            </figure>
+            <div class="invite__text">
+              <p class="kicker"><span class="leaf" aria-hidden="true"></span><span data-i18n="develop.kicker"></span></p>
+              <h3 class="invite__title" id="develop-title" data-i18n="develop.title"></h3>
+              <p class="invite__body" data-i18n="develop.where"></p>
+              <p class="verdict__who"><strong data-i18n="develop.name"></strong><span data-i18n="develop.role"></span></p>
+            </div>
+          </article>
         </div>
       </section>
 
@@ -333,12 +332,12 @@
             <p class="kicker" data-reveal><span class="leaf" aria-hidden="true"></span><span data-i18n="gallery.kicker"></span></p>
             <h2 class="section-title" id="gallery-title" data-i18n="gallery.title" data-reveal></h2>
           </div>
-          <div class="filters glass" role="group" id="gallery-filters"></div>
+          <div class="filters glass" role="group" id="gallery-filters" data-reveal></div>
         </div>
-        <div class="gallery__viewport" id="gallery-viewport">
+        <div class="gallery__viewport" id="gallery-viewport" data-reveal>
           <ul class="gallery__track" id="gallery-track"></ul>
         </div>
-        <div class="wrap gallery__bar">
+        <div class="wrap gallery__bar" data-reveal>
           <span class="gallery__hint"><span data-icon="drag"></span><span data-i18n="gallery.hint"></span></span>
           <span class="gallery__progress" aria-hidden="true"><i></i></span>
           <span class="gallery__arrows">

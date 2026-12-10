@@ -29,7 +29,7 @@ export default {
   },
   nav: {
     about: 'About',
-    treatments: 'Treatments',
+    treatments: 'Treatment',
     champs: 'Championships',
     training: 'Training',
     gallery: 'Gallery',
@@ -211,10 +211,11 @@ export default {
   },
   develop: {
     kicker: 'Professional Development',
-    title: 'Learning from the best.',
+    title: 'Always evolving.',
+    where: 'Masterclass in Paris, France · 2026',
     name: 'Len Liang',
-    role: 'IMA Overall World Champion · 2025',
-    photoAlt: 'Zoltan Kodor and Len Liang hold the certificate Zoltan earned at Len Liang’s masterclass, NEWMA Euro Massage Championship 2026 in Paris',
+    role: 'IMA Overall World Champion',
+    photoAlt: 'Len Liang and Zoltan Kodor with the certificate from Len Liang’s masterclass at the NEWMA Euro Massage Championship 2026 in Paris',
   },
   globe: {
     label: 'Interactive globe of Zoltan’s championship journeys',

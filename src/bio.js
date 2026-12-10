@@ -167,7 +167,8 @@ syncTitle();
 // ── shared systems ──
 const silk = initSilk($('#silk'), { reduced });
 const glass = initGlass();
-const reveals = initReveals({ reduced });
+// a card that peeks in at the fold of the first screen shows at once
+const reveals = initReveals({ reduced, need: () => 0 });
 const ribbon = mountRibbon($('.ticker'), $('.ticker__track'), '.ticker__set');
 initTilt();
 if (!root.classList.contains('no-webgl')) {

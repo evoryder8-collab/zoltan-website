@@ -5,9 +5,7 @@ import { drawLaurelSvg } from '../lib/laurel.js';
 import { buzz } from '../lib/tilt.js';
 import { replayIntro } from './intro.js';
 
-const JUMP = 1.4; // seconds a menu jump takes
-
-export function initNav({ lenis, onJump }) {
+export function initNav({ lenis }) {
   const nav = document.getElementById('nav');
   const mark = nav.querySelector('.nav__mark');
   drawLaurelSvg(mark, { radius: 34, pairs: 6, stroke: 2.2 });
@@ -74,10 +72,7 @@ export function initNav({ lenis, onJump }) {
     if (!target) return;
     e.preventDefault();
     if (lenis) lenis.start();
-    // where the jump lands, so entrances can wait for it (the last section stops at the page's end)
-    const y = id === 'top' ? 0 : target.getBoundingClientRect().top + scrollY - 84;
-    if (lenis) onJump?.(Math.min(y, document.documentElement.scrollHeight - innerHeight), JUMP * 1000 + 100);
-    if (lenis) lenis.scrollTo(id === 'top' ? 0 : target, { offset: -84, duration: JUMP });
+    if (lenis) lenis.scrollTo(id === 'top' ? 0 : target, { offset: -84, duration: 1.4 });
     else target.scrollIntoView({ behavior: 'smooth' });
     history.replaceState(history.state, '', `${location.search}#${id}`);
   });

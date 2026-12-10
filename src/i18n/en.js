@@ -40,7 +40,6 @@ export default {
     kicker: 'Massage Therapist · Hungary',
     lead: 'International award-winning massage therapist, representing Hungary on the global stage.',
     whatsapp: 'WhatsApp',
-    scroll: 'Scroll',
   },
   film: {
     kicker: 'The film',
@@ -179,7 +178,7 @@ export default {
         titles: ['Bronze Medal · Best Sport Flow', 'Nations Finalist · Representing Hungary'],
       },
       emc26: { country: 'France', name: 'NewMa Euro Massage Championship 2026', place: 'Paris, France', date: '22–24 May 2026' },
-      wcm26: { country: 'Denmark', name: 'World Championship in Massage 2026', place: 'Copenhagen, Denmark', date: 'July 2026' },
+      wcm26: { country: 'Denmark', name: 'World Championship in Massage 2026', place: 'Copenhagen, Denmark', date: '3–5 July 2026' },
       seamc27: { country: 'Malaysia', name: 'Southeast Asia Massage Championship 2027', place: 'Penang, Malaysia', date: '15–17 January 2027' },
       newma27: { country: 'Thailand', name: 'NewMa Asia Massage Championship 2027', place: 'Phuket, Thailand', date: '22–24 January 2027' },
       phlwms27: { country: 'Philippines', name: 'Philippines World Massage Summit 2027', place: 'Manila, Philippines', date: '17–18 April 2027' },

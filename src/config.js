@@ -37,7 +37,7 @@ export const HOME = { lngLat: [19.0402, 47.4979] };
 const COPENHAGEN = [12.5683, 55.6761];
 export const EVENTS = [
   { id: 'emc26', end: '2026-05-24', lngLat: [2.3522, 48.8566] },
-  { id: 'wcm26', end: '2026-07-05', lngLat: COPENHAGEN }, // early July; the exact days aren't published
+  { id: 'wcm26', end: '2026-07-05', lngLat: COPENHAGEN },
   { id: 'slovakia', end: '2026-09-12', lngLat: [18.8625, 48.8622], featured: true },
   { id: 'ausmc26', end: '2026-10-11', lngLat: [151.1717, -33.8477], featured: true },
   { id: 'wmsc26', end: '2026-11-01', lngLat: [24.1256, 45.7983] },

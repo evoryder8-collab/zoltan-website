@@ -14,14 +14,14 @@ let studio = LOCATIONS[0].id;
 export function renderSections() {
   // the treatment: steps, prices per location, the toolkit
   document.getElementById('treatment-steps').innerHTML = t('treatments.steps')
-    .map(([h, p], i) => `<li class="step glass" data-reveal><span class="step__n">0${i + 1}</span><h3 class="step__title">${esc(h)}</h3><p class="step__text">${esc(p)}</p></li>`)
+    .map(([h, p], i) => `<li class="step glass"><span class="step__n">0${i + 1}</span><h3 class="step__title">${esc(h)}</h3><p class="step__text">${esc(p)}</p></li>`)
     .join('');
   document.getElementById('treatment-duration').textContent = t('treatments.duration', { n: TREATMENT.minutes });
   document.getElementById('treatment-prices').innerHTML = LOCATIONS.map((loc) => {
     const where = t(`locations.${loc.id}.in`);
     const href = waLink(CONTACT.whatsapp, t('treatments.waText', { where }));
     return `
-      <article class="price glass" data-reveal>
+      <article class="price glass">
         <p class="price__place">${icon('pin')}${esc(t(`locations.${loc.id}.name`))}</p>
         <p class="price__label">${esc(t('treatments.priceLabel'))}</p>
         <p class="price__value">${esc(eur(loc.price))}</p>

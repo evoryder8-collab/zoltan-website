@@ -152,34 +152,6 @@
   height: 70px;
   background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.65), transparent 70%);
 }
-.hero__scroll {
-  position: absolute;
-  left: 50%;
-  bottom: 18px;
-  translate: -50% 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  color: var(--pearl-faint);
-  font-size: 0.66rem;
-  font-weight: 700;
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
-  text-decoration: none;
-}
-.hero__scroll i {
-  width: 1px;
-  height: 38px;
-  background: linear-gradient(var(--pearl), transparent);
-  transform-origin: top;
-  animation: drip 2.2s var(--ease) infinite;
-}
-@keyframes drip {
-  0% { transform: scaleY(0); opacity: 1; }
-  60% { transform: scaleY(1); opacity: 1; }
-  100% { transform: scaleY(1); opacity: 0; }
-}
 
 /* entrance: set by hero.js once the intro has gone */
 .hero [data-hero] {
@@ -201,8 +173,5 @@
   }
   .hero__name {
     font-size: clamp(4.6rem, 23vw, 8rem);
-  }
-  .hero__scroll {
-    display: none;
   }
 }

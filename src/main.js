@@ -22,7 +22,7 @@ import { registerDictionaries, setLang, storedLang } from './i18n/index.js';
 import { detectLang } from './lib/lang.js';
 import { fillIcons } from './lib/icons.js';
 import { drawLaurelSvg } from './lib/laurel.js';
-import { markPlaceholders, initReveals } from './lib/dom.js';
+import { markPlaceholders } from './lib/dom.js';
 import { initGlass } from './lib/glass.js';
 import { initSilk } from './lib/silk.js';
 import { sound } from './lib/audio.js';
@@ -61,7 +61,6 @@ markPlaceholders();
 // ── shared systems ──
 const silk = initSilk(document.getElementById('silk'), { reduced });
 const glass = initGlass();
-const reveals = initReveals({ reduced });
 
 let lenis = null;
 if (!reduced) {
@@ -72,7 +71,7 @@ if (!reduced) {
   lenis.stop();
 }
 
-const nav = initNav({ lenis, onJump: reveals.jump });
+const nav = initNav({ lenis });
 initOrbs();
 initTopics({ sound });
 initGallery({ reduced });
@@ -86,17 +85,14 @@ initChampionships({
 });
 
 // ── the language can change at any time ──
-const RENDERED = '#treatment-steps [data-reveal], #treatment-prices [data-reveal], #event-cards [data-reveal]';
 addEventListener('langchange', () => {
   renderName();
   renderSections();
   renderEvents();
   fillIcons();
   markPlaceholders();
-  reveals.observe(document.querySelectorAll(RENDERED));
   glass.track();
 });
-reveals.observe(document.querySelectorAll(RENDERED));
 glass.track();
 
 // ── touch the silk; sounds for taps and hovers ──

@@ -17,6 +17,7 @@
 }
 .terms__card {
   position: relative;
+  max-height: calc(100vh - 40px); /* a browser that does not know dvh */
   max-height: calc(100dvh - 40px);
   overflow-y: auto;
   overscroll-behavior: contain;

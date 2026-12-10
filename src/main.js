@@ -72,7 +72,7 @@ if (!reduced) {
   lenis.stop();
 }
 
-const nav = initNav({ lenis });
+const nav = initNav({ lenis, onJump: reveals.jump });
 initOrbs();
 initTopics({ sound });
 initGallery({ reduced });

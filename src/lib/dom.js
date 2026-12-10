@@ -50,17 +50,29 @@ export function initReveals({ reduced, need = revealNeed }) {
   const els = [...document.querySelectorAll('[data-reveal]')];
   if (reduced) {
     els.forEach((el) => el.classList.add('is-revealed'));
-    return { observe() {} };
+    return { observe() {}, jump() {} };
   }
   // Started at its first sliver, a tall card had finished arriving, unseen,
   // under the card still being read: it starts once there is enough of it to see.
+  const waiting = new Set();
+  let landing = null; // a menu jump is in flight: the page position it lands on
   const io = new IntersectionObserver(
     (entries) => {
       for (const e of entries) {
         if (!e.isIntersecting) continue;
-        if (e.intersectionRect.height < need(e.boundingClientRect.height, e.rootBounds?.height ?? innerHeight)) continue;
+        const { height } = e.boundingClientRect;
+        const screen = e.rootBounds?.height ?? innerHeight;
+        const enough = need(height, screen);
+        if (e.intersectionRect.height < enough) continue;
+        if (landing !== null) {
+          // in flight, only what the landing screen will show may arrive
+          // (measured now: the page has moved on since the entry was taken)
+          const top = e.target.getBoundingClientRect().top + scrollY;
+          if (Math.min(top + height, landing + screen) - Math.max(top, landing) < enough) continue;
+        }
         e.target.classList.add('is-revealed');
         io.unobserve(e.target);
+        waiting.delete(e.target);
       }
     },
     // told at every twentieth of the block that crosses the line
@@ -73,9 +85,27 @@ export function initReveals({ reduced, need = revealNeed }) {
       const n = byParent.get(k) || 0;
       byParent.set(k, n + 1);
       el.style.setProperty('--d', `${Math.min(n, 6) * 0.08}s`);
+      waiting.add(el);
       io.observe(el);
     });
   };
   observe(els);
-  return { observe };
+
+  // A menu jump flies over whole sections in a second and spent their entrances
+  // where nobody saw them: scrolled back to, those blocks were just there. For
+  // the `ms` a jump to page position `y` lasts, the blocks it only passes wait.
+  let timer;
+  const jump = (y, ms) => {
+    landing = y;
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      landing = null;
+      // watched afresh, each block is reported again where it now stands
+      for (const el of waiting) {
+        io.unobserve(el);
+        io.observe(el);
+      }
+    }, ms);
+  };
+  return { observe, jump };
 }

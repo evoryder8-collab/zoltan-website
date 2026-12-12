@@ -96,7 +96,7 @@ addEventListener('langchange', () => {
 glass.track();
 
 // ── touch the silk; sounds for taps and hovers ──
-const INTERACTIVE = 'a, button, input, label, [role="radio"], .gallery__viewport, .globe';
+const INTERACTIVE = 'a, button, input, label, [role="radio"], .gallery__viewport, .viewer__stage, .globe';
 addEventListener('pointerdown', (e) => {
   silk.ripple(e.clientX, e.clientY);
   if (!e.target.closest(INTERACTIVE)) sound.ripple(e.clientX / innerWidth - 0.5);

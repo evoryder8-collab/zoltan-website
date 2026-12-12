@@ -477,6 +477,27 @@
 .event__go:disabled .i {
   color: inherit;
 }
+/* desktop, where the card has room for them side by side: Australia's three
+   results in one column and its two special awards in the next, Slovakia's
+   three in one column, each column's pills one width */
+@media (min-width: 901px) {
+  .event {
+    container-type: inline-size;
+  }
+  @container (min-width: 516px) {
+    .event--ausmc26 .event__titles,
+    .event--slovakia .event__titles {
+      display: grid;
+      grid-template-rows: repeat(3, auto);
+      grid-auto-flow: column;
+      grid-auto-columns: max-content;
+    }
+    .event--ausmc26 .event__title,
+    .event--slovakia .event__title {
+      text-align: center;
+    }
+  }
+}
 /* small phones: every title pill on one line down to 344px (the longest,
    "Nations Finalist · Representing Hungary", measures 250px at full size) */
 @media (max-width: 380px) {

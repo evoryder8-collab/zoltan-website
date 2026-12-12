@@ -24,8 +24,8 @@ Wording lives in `src/i18n/en.js`. Facts live in `src/config.js`.
 - One personalised treatment, about 60 minutes, fixed price, never extra if it runs longer: €60 in Budapest
 - Methods, in Zoltan's order (8 Dec 2026): Therapeutic & Sports Massage, Swedish Massage, FDM, Trigger Point Therapy, Mobilization, Cupping, IASTM, Kinesio Taping, Scar Tissue Treatment, Vagus Therapy
 - Results as Zoltan listed them, 4 Dec 2026 (every card shares the same red accent and badges):
-  - Slovakian Massage Championship 2026 (Turčianske Teplice / Stubnyafürdő, 12 September 2026): Absolute Winner (the official title, not "Grand Champion"), Gold Medal · Sport Massage, Silver Medal · Freestyle Massage
-  - AusMC 2026 (Cockatoo Island, Sydney, Australia, 9–11 October 2026): Overall Winner · with Yuriko Shirosaki (shared; Zoltan's wording, 8 Dec 2026), Gold Medal · Freestyle Massage, Silver Medal · Sport Massage, Best Flow & Transition Award, Best International Therapist Award
+  - Slovakian Massage Championship 2026 (Turčianske Teplice / Stubnyafürdő, 12 September 2026): Absolute Winner (the official title, not "Grand Champion"), Gold Medal · Sports Massage, Silver Medal · Freestyle Massage
+  - AusMC 2026 (Cockatoo Island, Sydney, Australia, 9–11 October 2026): Overall Winner · with Yuriko Shirosaki (shared; Zoltan's wording, 8 Dec 2026), Gold Medal · Freestyle Massage, Silver Medal · Sports Massage, Best Flow & Transition Award, Best International Therapist Award
   - World Massage Super Cup 2026 (Sibiu, Romania, 30 October – 1 November 2026): Silver Medal · Swedish Massage, Honorable Mention · Freestyle Western
   - Two Worlds Union Massage Championship 2026 (Rome, Italy, 27–29 November 2026): Bronze Medal · Best Sport Flow, Nations Finalist · Representing Hungary
 - Story (from the short film): started competing in May 2026, out of curiosity; two overall titles on two continents less than two months apart

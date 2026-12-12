@@ -8,7 +8,7 @@ import { sound } from '../lib/audio.js';
 
 const BASE = import.meta.env.BASE_URL;
 const src = (id, w) => `${BASE}img/g-${id}-${w}.webp`;
-const CATS = ['all', 'treatment', 'awards', 'portrait'];
+const CATS = ['all', 'awards', 'portrait', 'treatment'];
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 // The photo is 16% wider than its card (room for the parallax), so an
@@ -271,7 +271,6 @@ export function initGallery({ reduced }) {
   const step = (d) => {
     at = (at + d + list.length) % list.length;
     show(d);
-    sound.tap();
   };
   function open(i) {
     list = shots.filter((li) => !li.hidden).map((li) => +li.dataset.i);

@@ -145,7 +145,7 @@ export default {
         name: 'Slovakian Massage Championship 2026',
         place: 'Turčianske Teplice, Slovakia',
         date: '12 September 2026',
-        titles: ['Absolute Winner', 'Gold Medal · Sport Massage', 'Silver Medal · Freestyle Massage'],
+        titles: ['Absolute Winner', 'Gold Medal · Sports Massage', 'Silver Medal · Freestyle Massage'],
       },
       ausmc26: {
         country: 'Australia',
@@ -156,7 +156,7 @@ export default {
         titles: [
           'Overall Winner · with Yuriko\u00a0Shirosaki',
           'Gold Medal · Freestyle Massage',
-          'Silver Medal · Sport Massage',
+          'Silver Medal · Sports Massage',
           'Best Flow & Transition Award',
           'Best International Therapist Award',
         ],

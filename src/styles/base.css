@@ -32,6 +32,9 @@
 
 html {
   overflow-x: clip;
+  /* where a scrollbar takes room (Windows), the page keeps that room while
+     scrolling is locked, so nothing shifts when it comes back */
+  scrollbar-gutter: stable;
   background: var(--ink);
   color: var(--pearl);
   font-family: var(--sans);

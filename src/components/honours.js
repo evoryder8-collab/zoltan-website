@@ -72,36 +72,75 @@ export function initHonours({ reduced }) {
   let inView = false;
   let chosen = null; // the visitor's own call: this button, or the page's sound switched off
   let unlocked = false; // it has spoken once, so the browser lets it again
+  let starting = null;
   const wants = () => chosen ?? true;
 
+  // If the voice advances a second without a new picture, seek in place once per spoken pass.
+  let frameDue = null;
+  const checkFrame = () => {
+    if (!inView || document.hidden || video.paused || video.seeking || video.muted) return;
+    const now = video.currentTime;
+    if (frameDue === null) {
+      frameDue = now + 1;
+      video.requestVideoFrameCallback(() => { frameDue = null; });
+    } else if (now >= frameDue) {
+      video.removeEventListener('timeupdate', checkFrame);
+      video.currentTime = now;
+    }
+  };
+
   const quiet = () => {
+    video.removeEventListener('timeupdate', checkFrame);
+    starting = null;
     video.muted = true;
     video.loop = true;
     if (inView) video.play().catch(() => {});
     sync();
   };
-  // from the top, out loud, once; without permission yet it stays quiet
-  const speak = () => {
-    if (!video.muted) {
-      if (inView) video.play().catch(() => {});
-      return;
-    }
-    const at = video.currentTime;
-    video.currentTime = 0;
+  const playVoice = () => {
+    if (!starting || !video.muted || document.hidden || video.seeking) return;
+    if (starting.at && video.readyState < video.HAVE_FUTURE_DATA) return;
+    const request = starting;
     video.muted = false;
     video.loop = false;
     video.play().then(
       () => {
+        if (starting !== request) return;
+        starting = null;
         unlocked = true;
+        frameDue = null;
+        if (video.requestVideoFrameCallback) video.addEventListener('timeupdate', checkFrame);
         sync();
       },
       () => {
-        video.currentTime = at; // refused: the quiet loop carries on where it was
+        if (starting !== request) return;
+        if (request.at) video.currentTime = request.at; // refused: carry on where the quiet loop was
         quiet();
       },
     );
     sync();
   };
+  // Use the tap to unlock playback even if the lazy source hasn't arrived yet.
+  const prime = () => {
+    video.muted = true;
+    video.play()?.catch(() => {});
+    video.pause();
+  };
+  // Keep Safari paused and muted during a rewind. A fresh load is already at the top.
+  const speak = () => {
+    if (starting) return;
+    if (!video.getAttribute('src')) return prime();
+    if (!video.muted) {
+      if (inView) video.play().catch(() => {});
+      return;
+    }
+    if (!video.paused) video.pause();
+    starting = { at: video.currentTime };
+    if (starting.at) video.currentTime = 0;
+    else playVoice();
+  };
+  video.addEventListener('seeked', playVoice);
+  video.addEventListener('canplay', playVoice);
   video.addEventListener('ended', () => {
     video.currentTime = 0;
     quiet();
@@ -121,6 +160,7 @@ export function initHonours({ reduced }) {
     },
     () => {
       inView = false;
+      if (starting) quiet();
       video.pause();
     },
   );
@@ -130,7 +170,10 @@ export function initHonours({ reduced }) {
   // paused by the phone, not by us, while it's on screen (a call, another
   // app, the screen locking): it carries on as it was, quietly if it must
   const revive = () => {
-    if (inView && video.paused && !video.ended && !document.hidden && video.getAttribute('src')) video.play().catch(quiet);
+    if (starting) return playVoice();
+    if (inView && video.paused && !video.ended && !document.hidden && video.getAttribute('src')) {
+      video.play().catch(() => { if (!starting) quiet(); });
+    }
   };
   video.addEventListener('pause', () => setTimeout(revive, 400));
   document.addEventListener('visibilitychange', revive);
@@ -167,16 +210,14 @@ export function initHonours({ reduced }) {
       if (tap && wants() && video.muted) speak();
       return;
     }
-    video.muted = true;
-    video.play()?.catch(() => {});
-    video.pause();
+    prime();
   };
   const gestures = ['touchstart', 'touchend', 'click', 'keydown'];
   const off = () => gestures.forEach((g) => removeEventListener(g, unlock, true));
   gestures.forEach((g) => addEventListener(g, unlock, { capture: true, passive: true }));
 
   const toggle = () => {
-    chosen = video.muted;
+    chosen = video.muted && !starting;
     if (chosen) speak();
     else quiet();
     buzz(8);

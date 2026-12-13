@@ -8,9 +8,11 @@
 //       widens until the hero fills the screen, with a low swell, a whoosh and
 //       a shockwave through the silk, and the portrait and laurel come in
 import { gsap } from 'gsap';
+import { onScrollPastIntro } from './intro.js';
 import { sound } from '../lib/audio.js';
 
-export function playOpening({ silk, onHero }) {
+export function playOpening({ silk, hero, returning }) {
+  hero.pause();
   const intro = document.getElementById('intro');
   const card = intro.querySelector('.intro__card');
   const title = intro.querySelector('.intro__title');
@@ -33,22 +35,24 @@ export function playOpening({ silk, onHero }) {
   gsap.set(nameInner, { clearProps: 'transform,filter' });
   const to = nameInner.getBoundingClientRect();
   const from = title.getBoundingClientRect();
+  // The flight belongs to the page, even while Safari is scrolling it.
+  const pageTop = to.top + scrollY;
   const clone = document.createElement('div');
   clone.className = 'hero__name opening-name';
   clone.setAttribute('aria-hidden', 'true');
   clone.innerHTML = `<span class="hero__name-inner">${nameInner.innerHTML}</span>`;
-  Object.assign(clone.style, { left: `${to.left}px`, top: `${to.top}px` });
+  Object.assign(clone.style, { position: 'absolute', left: `${to.left}px`, top: `${pageTop}px` });
   document.body.append(clone);
   // line-height can offset the inner box from the wrapper: correct so the
   // clone's name sits exactly on the real one, then scale around its centre
   const got = clone.firstElementChild.getBoundingClientRect();
   const left = to.left + (to.left - got.left);
-  const topPx = to.top + (to.top - got.top);
+  const topPx = pageTop + (to.top - got.top);
   Object.assign(clone.style, { left: `${left}px`, top: `${topPx}px` });
   const toCx = to.left + to.width / 2;
   const toCy = to.top + to.height / 2;
   gsap.set(clone, {
-    transformOrigin: `${toCx - left}px ${toCy - topPx}px`,
+    transformOrigin: `${toCx - left}px ${toCy + scrollY - topPx}px`,
     x: from.left + from.width / 2 - toCx,
     y: from.top + from.height / 2 - toCy,
     scale: from.width / to.width,
@@ -57,15 +61,16 @@ export function playOpening({ silk, onHero }) {
 
   return new Promise((resolve) => {
     const bits = card.querySelectorAll('.intro__kicker, .intro__surname, .intro__line, .intro__step:not([hidden])');
-    const tl = gsap.timeline({
-      onComplete: () => {
-        gsap.set(nameInner, { opacity: 1, yPercent: 0, filter: 'none' });
-        clone.remove();
-        intro.hidden = true;
-        intro.classList.remove('is-opening');
-        resolve();
-      },
-    });
+    let stop;
+    const finish = () => {
+      stop?.();
+      gsap.set(nameInner, { opacity: 1, yPercent: 0, filter: 'none' });
+      clone.remove();
+      intro.hidden = true;
+      intro.classList.remove('is-opening');
+      resolve();
+    };
+    const tl = gsap.timeline({ onComplete: finish });
     tl.to(bits, { opacity: 0, y: -16, filter: 'blur(8px)', duration: 0.5, stagger: 0.05, ease: 'power2.in' }, 0)
       // the title becomes the hero's name
       .set(clone, { opacity: 1 }, 0.42)
@@ -101,6 +106,24 @@ export function playOpening({ silk, onHero }) {
       .to(rim, { opacity: 0, duration: 1.1, ease: 'power2.in' }, open + 1.1)
       // the light softens into the opening at once, never across him
       .to(seam, { scaleX: 1.15, opacity: 0, duration: 0.45, ease: 'power2.out' }, open + 0.02)
-      .add(onHero, open - 0.1);
+      .add(() => hero.play(), open - 0.1);
+
+    if (!returning) return;
+    const skip = () => {
+      tl.kill();
+      hero.play();
+      // Land the visible lettering on the real heading, which moves with the page.
+      const flying = title.style.opacity === '0' ? clone.firstElementChild : title;
+      const rect = flying.getBoundingClientRect();
+      const target = nameInner.getBoundingClientRect();
+      clone.remove();
+      title.style.opacity = '0';
+      gsap.fromTo(nameInner, {
+        opacity: 1, transformOrigin: 'left top',
+        x: rect.left - target.left, y: rect.top - target.top, scale: rect.width / target.width,
+      }, { x: 0, y: 0, scale: 1, duration: 0.22, ease: 'power3.out' });
+      gsap.to(intro, { opacity: 0, duration: 0.22, ease: 'power2.out', onComplete: finish });
+    };
+    stop = onScrollPastIntro(skip);
   });
 }

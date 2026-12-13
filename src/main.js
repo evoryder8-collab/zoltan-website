@@ -29,7 +29,7 @@ import { sound } from './lib/audio.js';
 import { tilt, initTilt, buzz } from './lib/tilt.js';
 import { mountAura } from './lib/aura.js';
 
-import { runIntro } from './components/intro.js';
+import { hasVisited, onScrollPastIntro, runIntro } from './components/intro.js';
 import { playOpening } from './components/opening.js';
 import { initNav } from './components/nav.js';
 import { renderName, prepareHero, enterHero } from './components/hero.js';
@@ -137,10 +137,12 @@ document.querySelectorAll('.hero, .section').forEach((s) => {
 
 // ── the hero laurel: three.js loads while the intro plays ──
 const laurelBox = document.querySelector('.hero__laurel');
-const laurel = (async () => {
+// The wreath shares the entrance clock, even if its module arrives late.
+const growth = { progress: reduced ? 1 : 0 };
+(async () => {
   if (root.classList.contains('no-webgl')) throw new Error('no webgl');
   const m = await import('./components/laurel3d.js');
-  return m.mountLaurel(laurelBox, { reduced });
+  return m.mountLaurel(laurelBox, { reduced, growth });
 })().catch((err) => {
   console.warn('[laurel] using the SVG version', err);
   laurelBox.classList.add('is-fallback');
@@ -157,22 +159,36 @@ if (!root.classList.contains('no-webgl')) {
 }
 
 prepareHero({ reduced });
-runIntro({ reduced }).then(async ({ skipped }) => {
+const returning = hasVisited();
+const unlock = () => {
+  root.classList.remove('is-locked');
+  lenis?.start();
+};
+if (returning) unlock();
+
+runIntro({ reduced, returning }).then(async ({ skipped }) => {
   const cinematic = !skipped && !reduced;
-  const heroIn = async () => {
-    root.classList.remove('is-locked');
-    lenis?.start();
-    // after the opening the name has flown in from the intro card
-    enterHero({ reduced, skipName: cinematic });
-    setTimeout(() => nav.show(), cinematic ? 1100 : 0);
-    const l = await laurel;
-    if (l) setTimeout(() => l.grow(), reduced ? 0 : cinematic ? 1200 : 350);
-    else laurelBox.querySelector('.hero__laurel-fallback').classList.add(reduced ? 'is-static' : 'is-drawn');
-  };
-  if (cinematic) await playOpening({ silk, onHero: heroIn });
-  else heroIn();
+  const hero = enterHero({ reduced, skipName: cinematic });
+  const fallback = laurelBox.querySelector('.hero__laurel-fallback');
+  if (reduced) {
+    nav.show();
+    fallback.classList.add('is-static');
+  } else {
+    const growAt = cinematic ? 1.2 : 0.35;
+    hero.add(() => nav.show(), cinematic ? 1.1 : 0);
+    hero.add(() => fallback.classList.add('is-drawn'), growAt);
+    hero.to(growth, { progress: 1, duration: 2.6, ease: 'none' }, growAt);
+    const stop = returning && onScrollPastIntro(() => {
+      fallback.classList.add('is-static');
+      hero.timeScale(hero.duration() / 0.22);
+    });
+    if (cinematic) await playOpening({ silk, hero, returning });
+    if (!returning) await hero;
+    if (stop) hero.then(stop);
+  }
+  if (!returning) unlock();
   // let the browser restore a #hash target after the intro
-  if (location.hash.length > 1) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  if (scrollY === 0 && location.hash.length > 1) document.getElementById(location.hash.slice(1))?.scrollIntoView();
 });
 
 if (import.meta.env.DEV) window.__zoltan = { lenis, silk, sound, gsap };

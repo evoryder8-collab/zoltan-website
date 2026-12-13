@@ -41,7 +41,7 @@ function stemCurve(radius, side, start = -97, end = 68) {
   return new THREE.CatmullRomCurve3(pts);
 }
 
-export function mountLaurel(container, { reduced = false } = {}) {
+export function mountLaurel(container, { reduced, growth }) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
   renderer.setClearColor(0x000000, 0);
@@ -120,10 +120,7 @@ export function mountLaurel(container, { reduced = false } = {}) {
   }
 
   // growth state
-  let progress = reduced ? 1 : 0;
-  let growing = false;
-  let growStart = 0;
-  const GROW = 2.6;
+  let progress = growth.progress;
   const dummy = new THREE.Object3D();
   const applyGrowth = () => {
     base.forEach((b, i) => {
@@ -171,18 +168,13 @@ export function mountLaurel(container, { reduced = false } = {}) {
 
   const t0 = performance.now();
   let raf = 0;
-  let onDone = null;
   const frame = () => {
     raf = 0;
     if (!onScreen || document.hidden) return;
     const t = (performance.now() - t0) / 1000;
-    if (growing) {
-      progress = clamp((performance.now() - growStart) / 1000 / GROW, 0, 1);
+    if (progress !== growth.progress) {
+      progress = growth.progress;
       applyGrowth();
-      if (progress >= 1) {
-        growing = false;
-        onDone?.();
-      }
     }
     if (tilt.active) {
       lean.tx = tilt.x * 0.6;
@@ -204,13 +196,6 @@ export function mountLaurel(container, { reduced = false } = {}) {
   start();
 
   return {
-    grow(done) {
-      onDone = done;
-      if (reduced) return done?.();
-      growStart = performance.now();
-      growing = true;
-      start();
-    },
     destroy() {
       cancelAnimationFrame(raf);
       ro.disconnect();

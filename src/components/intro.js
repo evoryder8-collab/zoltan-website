@@ -8,6 +8,34 @@ import { requestTilt, buzz } from '../lib/tilt.js';
 
 const SEEN = 'zoltan.entered';
 
+// The session flag skips the card. The persistent flag also covers a reload
+// before the first answer. Earlier versions only saved the sound choice.
+export function hasVisited() {
+  try {
+    if (localStorage.getItem('zoltan.visited') === '1') return true;
+    localStorage.setItem('zoltan.visited', '1');
+    return localStorage.getItem('zoltan.sound') !== null;
+  } catch {
+    try {
+      return sessionStorage.getItem(SEEN) === '1';
+    } catch {
+      return false;
+    }
+  }
+}
+
+export function onScrollPastIntro(skip) {
+  const stop = () => removeEventListener('scroll', check);
+  const check = () => {
+    if (scrollY < 24) return;
+    stop();
+    skip();
+  };
+  addEventListener('scroll', check, { passive: true });
+  check();
+  return stop;
+}
+
 /** The header's logo plays it all again: the intro is forgotten for this visit
  *  and the page loads afresh at the top (without any #section in the address,
  *  which would send it back down). */
@@ -18,7 +46,7 @@ export function replayIntro() {
   location.assign(location.pathname + location.search);
 }
 
-export function runIntro({ reduced }) {
+export function runIntro({ reduced, returning }) {
   const el = document.getElementById('intro');
   let seen = false;
   try {
@@ -38,10 +66,22 @@ export function runIntro({ reduced }) {
     setTimeout(() => el.querySelector('.btn-yes').focus({ preventScroll: true }), 60);
 
     let done = false;
+    const enter = () => {
+      done = true;
+      try {
+        sessionStorage.setItem(SEEN, '1');
+      } catch {}
+      if (reduced) el.hidden = true;
+      resolve({ skipped: false });
+    };
+    const stop = returning && onScrollPastIntro(() => {
+      sound.restore();
+      enter();
+    });
     el.querySelector('[data-step="sound"]').addEventListener('click', (e) => {
       const b = e.target.closest('[data-sound]');
       if (!b || done) return;
-      done = true;
+      if (stop) stop();
       const on = b.dataset.sound === 'on';
       sound.enable(on);
       // still inside the tap: lets the film start with sound later (iOS)
@@ -49,12 +89,7 @@ export function runIntro({ reduced }) {
       if (on) sound.chime();
       buzz(12);
       requestTilt(); // iOS: must be asked inside this tap
-      try {
-        sessionStorage.setItem(SEEN, '1');
-      } catch {}
-      // the opening (opening.js) takes it from here
-      if (reduced) el.hidden = true;
-      resolve({ skipped: false });
+      enter();
     });
   });
 }
